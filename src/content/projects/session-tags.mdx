@@ -1,0 +1,91 @@
+---
+title: Session Tags
+summary: A coloured project tag and a status label in every AI coding session title. One plugin for Claude Code, Codex and Antigravity, kept up to date by the agent itself.
+emphasis: ['coloured project tag and a status label', 'Claude Code, Codex and Antigravity', 'kept up to date by the agent itself']
+order: 45
+status: live
+role: Author and maintainer
+period: 2026 – present
+tech: ['Node.js', 'Claude Code', 'Codex', 'Antigravity', 'MIT']
+highlights:
+  - 'Works on every surface of all three tools: Claude Code in the terminal, VS Code and the desktop app, the Codex CLI, IDE extension and app, and the Antigravity app, IDE and CLI.'
+  - 'The agent sets [Done], [Wait] or [Todo] itself with one shell command, so the session list doubles as a to-do list.'
+  - 'Each project keeps its colour in every tool, and worktrees group with their repository.'
+  - 'Zero runtime dependencies: small Node scripts run as hooks, and everything stays on your machine.'
+links:
+  - label: GitHub
+    href: https://github.com/CoronRing/session-tags
+  - label: Release v0.1.0
+    href: https://github.com/CoronRing/session-tags/releases/tag/v0.1.0
+hero:
+  src: /media/projects/session-tags/hero.webp
+  label: 'A session list, in particles'
+  alt: 'Six session rows drawn as particles, each led by a coloured project marker, some with a yellow, green or red status label, their titles dissolving to the right'
+  ratio: '16/9'
+  caption: 'Six sessions, each led by its project colour, with Wait, Done and Todo labels in amber, green and red.'
+gallery:
+  - src: /media/projects/session-tags/01.webp
+    label: 'Claude Code'
+    alt: 'The Claude Code desktop sidebar, with sessions tagged rc2 in purple and nlp_application_toolbox in black'
+    ratio: '4/3'
+    caption: 'Claude Code: the desktop sidebar, every session tagged with its project.'
+  - src: /media/projects/session-tags/02.webp
+    label: 'Codex'
+    alt: 'The Codex app with a thread titled Holo · [Done] Clarify testing request in the recents list and the header'
+    ratio: '4/3'
+    caption: 'Codex: the project tag and a [Done] label, set by the agent.'
+  - src: /media/projects/session-tags/03.webp
+    label: 'Antigravity'
+    alt: 'The Antigravity conversation list with [Wait] and [Done] labels after each project tag'
+    ratio: '4/3'
+    caption: 'Antigravity: [Wait] and [Done] at a glance, plus native conversation tags.'
+  - src: /media/projects/session-tags/04.webp
+    label: 'How it works'
+    alt: 'Three steps: the agent runs echo session-status: wait, a hook in each tool picks it up, and the title becomes my-app · [Wait] Fix login redirect'
+    ratio: '21/9'
+    caption: 'One shell command, three tools: the agent signals, a hook renames, the list updates.'
+---
+
+Session Tags makes a busy session list readable. Every session title gets a coloured project tag and, when it has one, a status label:
+
+```
+🟣 my-app · [Wait] Fix login redirect
+🟢 docs · [Done] Rewrite install guide
+🔵 infra · [Todo] Bump Terraform providers
+```
+
+It is one open-source plugin for Claude Code, Codex and Antigravity, on every surface each of them has: the terminal, the IDE and the desktop app.
+
+## The problem
+
+Working with coding agents means many sessions at once. A few run in one repository, a couple in another, one waits on a code review and one holds a follow-up for next week. Every tool lists them by date with a short generated summary. Which project a chat belongs to, and whether it is finished, is left for you to remember.
+
+## The approach
+
+The answer lives where you already look: the title. The project tag is the session folder's name behind a colour marker, and each project keeps its colour in every tool. The status label describes the session as a whole. `[Done]` means everything asked for is finished, `[Wait]` means it is blocked on someone else, and `[Todo]` means work is left over for later.
+
+The agent keeps the label true. When a session reaches one of those states it runs a single command, `echo "session-status: wait"`, and a hook in each tool retitles the session. You can ask for a status in plain words too: "mark this as waiting on review". The labels are plain text, so each tool's search finds them, and searching `[Wait]` gives you a follow-up list.
+
+## One plugin, three tools
+
+The three tools offer different ways to change a title, so each gets its own small adapter:
+
+- **Claude Code**: the prompt hook returns the title in the terminal and VS Code, and a hooks module renames through the desktop app's own session tools.
+- **Codex**: a hook renames the thread through Codex's app server, which covers the CLI, the IDE extension and the app at once.
+- **Antigravity**: a hook sets the title and native conversation tags through the app's local server, and writes the conversation's annotations for the `agy` CLI.
+
+All three read one config file for project colours, custom labels such as `[Review]`, and the longest project name to show.
+
+## Install
+
+```bash
+# Claude Code
+claude plugin marketplace add CoronRing/session-tags
+claude plugin install session-tags@session-tags
+
+# Codex
+codex plugin marketplace add CoronRing/session-tags
+codex plugin add session-tags@session-tags
+```
+
+For Antigravity, clone the repository and run `agy plugin install` on the folder. The [README](https://github.com/CoronRing/session-tags#readme) has the details and every setting.
