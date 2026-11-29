@@ -53,6 +53,15 @@ export interface SiteConfig {
    * the page. Keep it, or the property loses verification on the next check.
    */
   readonly googleSiteVerification?: string;
+  /**
+   * Bing Webmaster Tools ownership token, emitted as `msvalidate.01`.
+   *
+   * Public by design, like the Google one: Bing reads it off the page. Bing
+   * keeps checking after verification succeeds, so removing it un-verifies the
+   * property. Bing also feeds Yandex, DuckDuckGo and Ecosia, so this is worth
+   * more than its single-engine share of traffic suggests.
+   */
+  readonly bingSiteVerification?: string;
   /** The single persistent call to action, pinned to the rail's footer. */
   readonly cta: { readonly label: string; readonly href: string };
 }
@@ -82,6 +91,7 @@ export const SITE: SiteConfig = {
   email: EMAIL,
   repo: 'CoronRing/coronring.github.io',
   googleSiteVerification: 'yKwkUQOhhOpF46PPWxAq1Efu7FHAiruI1o9DuQj7XFA',
+  bingSiteVerification: '1B89807ED319938D28ECF5D9B43ECC10',
 
   nav: [
     { label: 'Index', href: '/', section: 'top', icon: 'home', blurb: 'Start here.' },

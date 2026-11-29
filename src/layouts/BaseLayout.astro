@@ -100,6 +100,7 @@ const ogImage = absolute(image, SITE.url);
         <meta name="google-site-verification" content={SITE.googleSiteVerification} />
       )
     }
+    {SITE.bingSiteVerification && <meta name="msvalidate.01" content={SITE.bingSiteVerification} />}
 
     <meta property="og:type" content={article ? 'article' : 'website'} />
     {
