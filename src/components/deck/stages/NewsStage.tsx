@@ -162,7 +162,7 @@ export default function NewsStage({ active, onSnapshot, listHost }: Props): Reac
   // ── Fetch today's feed ────────────────────────────────────────────
   useEffect(() => {
     const controller = new AbortController();
-    fetch(NEWSRING.feed, { cache: 'no-cache', signal: controller.signal })
+    fetch(NEWSRING.json, { cache: 'no-cache', signal: controller.signal })
       .then((r) =>
         r.ok ? (r.json() as Promise<NewsFeed>) : Promise.reject(new Error(`${r.status}`)),
       )

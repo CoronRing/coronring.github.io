@@ -12,11 +12,21 @@ const BASE = 'https://coronring.github.io/NewsRing/';
 
 export const NEWSRING = {
   /** The newest digest as JSON (`version: 1`). Served with `Access-Control-Allow-Origin: *`. */
-  feed: `${BASE}news_today.json`,
+  json: `${BASE}news_today.json`,
   /** Today's top stories card, 1200×630. */
   card: `${BASE}today.png`,
   /** Today's digest as a page on the NewsRing site. */
   page: `${BASE}today.html`,
+  /**
+   * The archive index: every digest ever published, newest first.
+   *
+   * Linked from this site because it is the largest body of original writing
+   * in the whole estate and it was previously reachable only by guessing the
+   * URL. A link from here is also how a crawler finds it at all.
+   */
+  archive: BASE,
+  /** RSS feed of recent digests, for readers and aggregators. */
+  feed: `${BASE}feed.xml`,
   repo: 'https://github.com/CoronRing/NewsRing',
   /**
    * The signup page on this site.

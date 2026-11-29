@@ -18,7 +18,7 @@ interface Props {
   feed?: string;
 }
 
-const { feed = NEWSRING.feed } = Astro.props;
+const { feed = NEWSRING.json } = Astro.props;
 ---
 
 <div class="news-today" data-feed={feed}>

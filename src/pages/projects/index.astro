@@ -19,6 +19,7 @@ import PageLayout from '../../layouts/PageLayout.astro';
 import ProjectCard from '../../components/ui/ProjectCard.astro';
 import Reveal from '../../components/ui/Reveal.astro';
 import Icon from '../../components/ui/Icon.astro';
+import { breadcrumbs, itemList, type Schema } from '../../lib/schema';
 import { href } from '../../lib/url';
 
 const projects = (await getCollection('projects', (p) => !p.data.draft)).sort(
@@ -26,13 +27,35 @@ const projects = (await getCollection('projects', (p) => !p.data.draft)).sort(
 );
 
 const interactive = projects.filter((p) => p.data.interactive).length;
+
+/**
+ * The catalogue as a collection, so an engine can offer the entries as
+ * sitelinks rather than reading this as one more page of prose.
+ */
+const structuredData: Schema[] = [
+  itemList(
+    'Open-source AI and developer projects',
+    'Agent frameworks, LLM evaluation tooling, an AI news agent, and a real-time particle engine. All open source and free to use.',
+    projects.map((project) => ({
+      name: project.data.title,
+      path: `/projects/${project.id}/`,
+      description: project.data.seoDescription ?? project.data.summary,
+    })),
+  ),
+  breadcrumbs([
+    { name: 'Home', path: '/' },
+    { name: 'Projects', path: '/projects/' },
+  ]),
+];
 ---
 
 <PageLayout
   eyebrow="Catalogue"
   title="Things you can look at"
-  description="Interactive engines, multi-agent pipelines, and developer tooling."
-  lede="Every entry has a write-up. Most have something you can drive."
+  fullTitle="Open-Source AI Projects: Agent Frameworks, LLM Eval & Tooling"
+  description="Open-source AI projects you can run: a Python agent framework, LLM evaluation tooling, a free daily AI news agent, and a real-time particle engine."
+  lede="Every entry has a write-up. Most have something you can drive. All of it is open source and free to use."
+  structuredData={structuredData}
 >
   <a
     slot="action"

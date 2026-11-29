@@ -28,6 +28,15 @@ import ChatDock from '../components/chat/ChatDock';
 
 interface Props {
   title?: string;
+  /**
+   * The whole `<title>`, used verbatim instead of `title · SITE.name`.
+   *
+   * For pages whose best title is the thing someone searches for rather than
+   * the thing the nav calls it. The brand suffix is worth its characters on a
+   * portfolio page and worth nothing on a utility one, where those characters
+   * are the difference between matching a query and being rewritten by Google.
+   */
+  fullTitle?: string;
   description?: string;
   /** Path to a social preview image under `public/`. */
   image?: string;
@@ -58,6 +67,7 @@ interface Props {
 
 const {
   title,
+  fullTitle,
   description = SITE.description,
   image = '/og-default.png',
   noindex = false,
@@ -67,7 +77,7 @@ const {
   structuredData,
 } = Astro.props;
 
-const pageTitle = title ? `${title} · ${SITE.name}` : SITE.title;
+const pageTitle = fullTitle ?? (title ? `${title} · ${SITE.name}` : SITE.title);
 const canonical = new URL(Astro.url.pathname, Astro.site ?? SITE.url).toString();
 const ogImage = absolute(image, SITE.url);
 ---

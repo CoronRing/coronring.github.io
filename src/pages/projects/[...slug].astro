@@ -18,6 +18,7 @@ import { findPreset, presetsFor } from '../../data/py-presets';
 import MediaFrame from '../../components/ui/MediaFrame.astro';
 import Icon from '../../components/ui/Icon.astro';
 import Emph from '../../components/ui/Emph';
+import { breadcrumbs, projectSource, type Schema } from '../../lib/schema';
 import { href } from '../../lib/url';
 
 export const getStaticPaths = (async () => {
@@ -45,9 +46,39 @@ if (data.pyPreset && !pyPreset) {
       `Add it to PY_PRESETS in src/data/py-presets.ts.`,
   );
 }
+
+/**
+ * What search engines read about this project.
+ *
+ * Most of these are open-source packages, and `SoftwareSourceCode` is what
+ * distinguishes the project's own page from the many write-ups *about* it. The
+ * repository link is taken from the project's own links rather than duplicated
+ * in frontmatter, so it cannot drift.
+ */
+const repo = data.links.find((link) => link.href.startsWith('https://github.com/'))?.href;
+const structuredData: Schema[] = [
+  projectSource({
+    name: data.title,
+    description: data.seoDescription ?? data.summary,
+    path: `/projects/${project.id}/`,
+    codeRepository: repo,
+    language: data.tech,
+    keywords: data.keywords,
+  }),
+  breadcrumbs([
+    { name: 'Home', path: '/' },
+    { name: 'Projects', path: '/projects/' },
+    { name: data.title, path: `/projects/${project.id}/` },
+  ]),
+];
 ---
 
-<BaseLayout title={data.title} description={data.summary}>
+<BaseLayout
+  title={data.title}
+  fullTitle={data.seoTitle}
+  description={data.seoDescription ?? data.summary}
+  structuredData={structuredData}
+>
   <div class="shell pt-12 pb-10 sm:pt-16">
     <a
       href={href('/projects')}

@@ -25,7 +25,7 @@ export default function NewsRingDemo({ title }: DemoProps) {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch(NEWSRING.feed, { signal: controller.signal })
+    fetch(NEWSRING.json, { signal: controller.signal })
       .then((response) => (response.ok ? response.json() : Promise.reject(new Error('feed'))))
       .then((feed: NewsFeed) => setLoad({ state: 'ready', feed }))
       .catch((error: unknown) => {

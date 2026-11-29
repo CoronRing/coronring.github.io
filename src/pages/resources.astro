@@ -15,6 +15,7 @@ import Icon from '../components/ui/Icon.astro';
 import Reveal from '../components/ui/Reveal.astro';
 import { longDate } from '../lib/format';
 import { href } from '../lib/url';
+import { breadcrumbs, itemList, type Schema } from '../lib/schema';
 
 type Resource = CollectionEntry<'resources'>;
 
@@ -42,13 +43,31 @@ const grouped = (Object.keys(CATEGORY_LABEL) as Array<Resource['data']['category
       .sort((a, b) => b.data.updated.getTime() - a.data.updated.getTime()),
   }))
   .filter((group) => group.entries.length > 0);
+
+/** The shelf as a collection, so the entries can surface individually. */
+const structuredData: Schema[] = [
+  itemList(
+    'References and notes on AI agents and LLM operations',
+    'Sources worth going back to on agent systems, LLM evaluation and engineering practice, each with a line on why it earned its place.',
+    resources.map((entry) => ({
+      name: entry.data.title,
+      path: `/resources/#${entry.id}`,
+      description: entry.data.summary,
+    })),
+  ),
+  breadcrumbs([
+    { name: 'Home', path: '/' },
+    { name: 'Resources', path: '/resources/' },
+  ]),
+];
 ---
 
 <PageLayout
   eyebrow="Resources"
   title="Resources"
-  description="References, notes, and reading on agents, LLM operations, and engineering practice."
+  description="References, notes and reading on AI agents, LLM operations and engineering practice: the sources worth going back to, with a line on why each one earned its place."
   lede="Things I keep coming back to, plus notes I wrote because the reference I wanted didn't exist."
+  structuredData={structuredData}
 >
   {
     posts.length > 0 && (

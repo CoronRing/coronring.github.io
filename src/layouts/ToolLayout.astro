@@ -14,10 +14,26 @@
  *
  * The network line is driven by the registry rather than hardcoded — one tool
  * here does make requests, and a page that promises otherwise would be lying.
+ *
+ * ## Being findable without becoming a billboard
+ *
+ * Three things were added for search, in descending order of how much they
+ * cost the design:
+ *
+ * 1. Structured data. Free: it is a script tag, nothing renders.
+ * 2. The question accordion. Collapsed, so it reads as one more hairline
+ *    section, but its answers are real text in the markup.
+ * 3. The cross-link strip. Earns its space twice over, because the thing that
+ *    actually makes someone use a second tool is knowing it exists.
+ *
+ * All three read from `src/data/tools.ts`, so a tool is still one entry plus a
+ * route, and no page can drift from what the index says about it.
  */
 import BaseLayout from './BaseLayout.astro';
 import Icon from '../components/ui/Icon.astro';
-import { TOOLS } from '../data/tools';
+import ToolIcon from '../components/tools/ToolIcon';
+import { TOOLS, TOOL_GROUPS, relatedTools } from '../data/tools';
+import { breadcrumbs, faqPage, toolApplication, type Schema } from '../lib/schema';
 import { href } from '../lib/url';
 
 interface Props {
@@ -33,13 +49,36 @@ if (!tool) {
 }
 
 const hasAbout = Astro.slots.has('about');
+const related = relatedTools(tool);
+const faq = tool.faq ?? [];
+
+/**
+ * What search engines read about this page.
+ *
+ * `SoftwareApplication` says what it is, the breadcrumb says where it sits,
+ * and `FAQPage` is emitted only when questions are actually rendered below.
+ */
+const structuredData: Schema[] = [
+  toolApplication(tool),
+  breadcrumbs([
+    { name: 'Home', path: '/' },
+    { name: 'Tools', path: '/tools/' },
+    { name: tool.name, path: `/tools/${tool.slug}/` },
+  ]),
+  ...(faq.length > 0 ? [faqPage(faq)] : []),
+];
 
 /** Shared prose treatment, kept identical to the project detail page. */
 const PROSE =
   '[&_a]:text-accent [&_code]:bg-sunken [&_h2]:display [&_pre]:border-line w-full text-[15px] leading-[1.75] [&_a]:underline [&_a]:underline-offset-4 [&_code]:rounded-sm [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-[0.85em] [&_h2]:mt-11 [&_h2]:mb-3 [&_h2]:text-xl [&_h3]:mt-0 [&_h3]:mb-2 [&_li]:my-1.5 [&_ol]:my-4 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:my-2 [&_pre]:my-5 [&_pre]:overflow-x-auto [&_pre]:border [&_pre]:p-4 [&_ul]:my-4';
 ---
 
-<BaseLayout title={tool.name} description={tool.summary}>
+<BaseLayout
+  title={tool.name}
+  fullTitle={tool.seoTitle}
+  description={tool.seoDescription ?? tool.summary}
+  structuredData={structuredData}
+>
   <div class="shell-content pt-12 pb-8 sm:pt-16">
     <a
       href={href('/tools')}
@@ -85,6 +124,83 @@ const PROSE =
               Tell me about it
             </a>
             .
+          </p>
+        </div>
+      </div>
+    )
+  }
+
+  {
+    /*
+      Questions, collapsed.
+
+      Every answer here is also emitted as `FAQPage` structured data above,
+      from the same array — which is the point. A crawler reads exactly what a
+      visitor can open, so the page can stay quiet without anything being
+      hidden from anyone.
+    */
+    faq.length > 0 && (
+      <div class="border-line border-t">
+        <div class="shell-content py-14">
+          <p class="eyebrow eyebrow-marked">Questions</p>
+          <div class="mt-7 border-b" style="border-color: var(--c-line)">
+            {faq.map((item) => (
+              <details class="faq-item">
+                <summary>
+                  <h2 class="m-0 text-[0.9375rem] leading-[1.5] font-normal">{item.q}</h2>
+                </summary>
+                <div class="faq-answer">{item.a}</div>
+              </details>
+            ))}
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  {
+    /*
+      Cross-links.
+
+      The single cheapest thing on this page: it gives a crawler a route
+      between tools that previously only connected through the index, and it
+      gives a reader the one thing most likely to turn a single visit into two.
+    */
+    related.length > 0 && (
+      <div class="border-line border-t">
+        <div class="shell-content py-14">
+          <p class="eyebrow eyebrow-marked">Try next</p>
+
+          <ul class="mt-7 grid gap-5 sm:grid-cols-3">
+            {related.map((other) => (
+              <li>
+                <a
+                  href={href(`/tools/${other.slug}`)}
+                  class="group border-line bg-surface hover:border-fg flex h-full flex-col border p-5 transition-colors"
+                >
+                  <div class="flex items-center justify-between">
+                    <span class="eyebrow">{TOOL_GROUPS[other.group]}</span>
+                    <Icon
+                      name="arrow-up-right"
+                      size={15}
+                      class="text-faint group-hover:text-accent transition-colors"
+                    />
+                  </div>
+
+                  <h2 class="group-hover:text-accent mt-4 flex items-center gap-3 font-mono text-base transition-colors">
+                    <ToolIcon slug={other.slug} size={20} className="shrink-0" />
+                    {other.name}
+                  </h2>
+                  <p class="text-muted mt-2 flex-1 text-sm leading-relaxed">{other.summary}</p>
+                </a>
+              </li>
+            ))}
+          </ul>
+
+          <p class="text-faint mt-8 font-mono text-[11px]">
+            <a href={href('/tools')} class="hover:text-accent transition-colors">
+              All tools →
+            </a>
           </p>
         </div>
       </div>

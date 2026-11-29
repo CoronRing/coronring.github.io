@@ -12,17 +12,45 @@ import Icon from '../../components/ui/Icon.astro';
 import ToolIcon from '../../components/tools/ToolIcon';
 import Reveal from '../../components/ui/Reveal.astro';
 import { TOOLS, TOOL_GROUPS } from '../../data/tools';
+import { breadcrumbs, itemList, type Schema } from '../../lib/schema';
 import { href } from '../../lib/url';
 
 const tools = [...TOOLS].sort((a, b) => (a.status === b.status ? 0 : a.status === 'live' ? -1 : 1));
-const liveCount = TOOLS.filter((t) => t.status === 'live').length;
+const live = TOOLS.filter((t) => t.status === 'live');
+const liveCount = live.length;
+
+/**
+ * The catalogue, as structured data.
+ *
+ * An `ItemList` is how a listing page asks to be treated as a collection
+ * rather than as one more article — it is what sitelinks under a search result
+ * are built from. Only live tools are listed: a planned one has no URL to send
+ * anybody to.
+ */
+const structuredData: Schema[] = [
+  itemList(
+    'Free browser tools for AI and LLM work',
+    `${liveCount} free developer tools that run in your browser: token counting and LLM pricing, RAG chunking, MCP server testing, regex, diffing and Python.`,
+    live.map((tool) => ({
+      name: tool.name,
+      path: `/tools/${tool.slug}/`,
+      description: tool.seoDescription ?? tool.summary,
+    })),
+  ),
+  breadcrumbs([
+    { name: 'Home', path: '/' },
+    { name: 'Tools', path: '/tools/' },
+  ]),
+];
 ---
 
 <PageLayout
   eyebrow="Tools"
   title="Tools"
-  description="Small, fast, browser-local utilities for working with language models."
-  lede="Small instruments for language-model work, and one that runs Python. Almost all of it happens in your browser; the few that reach the network say so on their own page."
+  fullTitle="Free Browser Tools for AI & LLM Work — Tokens, RAG, MCP"
+  description={`${liveCount} free developer tools that run in your browser: count tokens, compare GPT, Claude and Gemini pricing, visualise RAG chunking, test an MCP server.`}
+  lede="Small instruments for language-model work, and one that runs Python. Almost all of it happens in your browser; the few that reach the network say so on their own page. All free, no account, nothing to install."
+  structuredData={structuredData}
 >
   <p slot="action" class="text-faint font-mono text-[11px]">
     <span class="text-ok">{liveCount} live</span> · {TOOLS.length - liveCount} planned

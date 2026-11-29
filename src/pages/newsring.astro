@@ -21,13 +21,76 @@ import PageLayout from '../layouts/PageLayout.astro';
 import SubscribePanel from '../components/news/SubscribePanel';
 import Icon from '../components/ui/Icon.astro';
 import { NEWSRING } from '../data/newsring';
+import { SITE } from '../data/site';
+import { authorRef, breadcrumbs, faqPage, type FaqItem, type Schema } from '../lib/schema';
+import { absolute } from '../lib/url';
+
+/**
+ * The questions a stranger asks before handing over an address.
+ *
+ * Rendered as an accordion below and emitted as `FAQPage` from this same
+ * array. For a signup page these double as the thing that actually converts:
+ * every one of them is a reason not to subscribe, answered.
+ */
+const FAQ: readonly FaqItem[] = [
+  {
+    q: 'What is NewsRing?',
+    a: 'A free, open-source AI news agent. Every morning it reads thirty-five sources, from lab blogs and arXiv picks to release notes and Hacker News, picks the stories worth reading and writes them up. The same digest goes to everyone, and you can read today’s edition before deciding whether to subscribe.',
+  },
+  {
+    q: 'Is it really free, and are there sponsors?',
+    a: 'Free, with no sponsors and no ads. Nothing is ever included because somebody paid for it. It runs on free infrastructure and open-source code, so there is nothing to monetise and no reason to pad it.',
+  },
+  {
+    q: 'How often does it send, and when?',
+    a: 'One email each morning, sent at 09:00 Pacific. One message per subscriber, so nobody on the list can see anyone else on it.',
+  },
+  {
+    q: 'What happens to my email address?',
+    a: 'Nothing is stored when you submit the form. You get one email with a link, and your address is only written down once you click it, so an address typed in by somebody else leaves no record. Every digest carries a one-click unsubscribe that deletes the address rather than flagging it, and the list is never shared or sold.',
+  },
+  {
+    q: 'Can I run my own version with my own interests?',
+    a: 'Yes. NewsRing is open source on GitHub. You choose the sources, the topics it cares about and the tone it writes in, and it runs itself on free GitHub Actions and publishes wherever you point it.',
+  },
+];
+
+/**
+ * A recurring free publication, which is what a daily digest is. `Periodical`
+ * is the schema.org type for exactly that, and it is how a search for "daily
+ * AI newsletter" can reach this page rather than only the project write-up.
+ */
+const structuredData: Schema[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Periodical',
+    name: 'NewsRing',
+    alternateName: 'NewsRing daily AI digest',
+    description:
+      'A free daily AI newsletter. One email each morning with the AI stories worth reading, chosen from 35 sources by an open-source agent.',
+    url: absolute('/newsring/', SITE.url),
+    publishingPrinciples: NEWSRING.repo,
+    inLanguage: SITE.locale,
+    isAccessibleForFree: true,
+    publisher: authorRef(),
+    author: authorRef(),
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+  faqPage(FAQ),
+  breadcrumbs([
+    { name: 'Home', path: '/' },
+    { name: 'NewsRing', path: '/newsring/' },
+  ]),
+];
 ---
 
 <PageLayout
   title="NewsRing"
+  fullTitle="Free Daily AI Newsletter — One Email Each Morning | NewsRing"
   eyebrow="Daily digest"
-  description="One email each morning: the AI stories worth reading, picked and written up by NewsRing."
+  description="A free daily AI newsletter. One email each morning with the AI stories worth reading, chosen from 35 sources by an open-source agent and written up overnight."
   lede="One email each morning: the AI stories worth reading, chosen from thirty-five sources and written up overnight. Free, no sponsors, unsubscribe in one click."
+  structuredData={structuredData}
 >
   <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-16">
     <div class="min-w-0">
@@ -45,7 +108,8 @@ import { NEWSRING } from '../data/newsring';
           <p>
             It is produced by <a href={NEWSRING.repo}>NewsRing</a>, which is open source and runs
             itself every morning on free infrastructure. You can read
-            <a href={NEWSRING.page}>today's edition</a> before deciding, and the
+            <a href={NEWSRING.page}>today's edition</a> or browse
+            <a href={NEWSRING.archive}>every past digest</a> before deciding, and the
             <a href="/projects/newsring">project page</a> explains how it chooses.
           </p>
         </div>
@@ -64,6 +128,31 @@ import { NEWSRING } from '../data/newsring';
             rather than flagging it. The list is never shared, never sold, and each morning's digest
             is sent as a separate message, so nobody on it can see anyone else.
           </p>
+        </div>
+      </div>
+
+      {
+        /*
+          The same five answers the structured data carries, collapsed.
+
+          On a signup page these are not decoration: each one is a reason
+          somebody would not subscribe, answered in the place they would think
+          to ask. Collapsed keeps the form the loudest thing on the page.
+        */
+      }
+      <div class="mt-14">
+        <p class="eyebrow eyebrow-marked">Questions</p>
+        <div class="mt-6 border-b" style="border-color: var(--c-line)">
+          {
+            FAQ.map((item) => (
+              <details class="faq-item">
+                <summary>
+                  <h2 class="m-0 text-[0.9375rem] leading-[1.5] font-normal">{item.q}</h2>
+                </summary>
+                <div class="faq-answer">{item.a}</div>
+              </details>
+            ))
+          }
         </div>
       </div>
     </div>
@@ -108,6 +197,28 @@ import { NEWSRING } from '../data/newsring';
             class="border-line hover:border-fg flex h-10 items-center justify-between border px-3 text-sm transition-colors"
           >
             How it works
+            <Icon name="arrow-up-right" size={13} />
+          </a>
+        </li>
+        <li>
+          <a
+            href={NEWSRING.archive}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="border-line hover:border-fg flex h-10 items-center justify-between border px-3 text-sm transition-colors"
+          >
+            Every past digest
+            <Icon name="arrow-up-right" size={13} />
+          </a>
+        </li>
+        <li>
+          <a
+            href={NEWSRING.feed}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="border-line hover:border-fg flex h-10 items-center justify-between border px-3 text-sm transition-colors"
+          >
+            RSS feed
             <Icon name="arrow-up-right" size={13} />
           </a>
         </li>

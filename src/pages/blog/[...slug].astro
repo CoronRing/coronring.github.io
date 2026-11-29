@@ -17,6 +17,7 @@ import Icon from '../../components/ui/Icon.astro';
 import PostHeader from '../../components/posts/PostHeader.astro';
 import { longDate, readingMinutes } from '../../lib/format';
 import { absolute, href } from '../../lib/url';
+import { AUTHOR_ID, authorRef, breadcrumbs, type Schema } from '../../lib/schema';
 import { SITE } from '../../data/site';
 
 export const getStaticPaths = (async () => {
@@ -30,34 +31,52 @@ const { data } = post;
 
 const contents = headings.filter((h) => h.depth === 2);
 
+const minutes = readingMinutes(post.body ?? '');
+
 /** What search engines read about the post: schema.org `BlogPosting`. */
 const image = data.image ?? '/og-default.png';
 const blogPosting = {
   '@context': 'https://schema.org',
   '@type': 'BlogPosting',
   headline: data.title,
-  description: data.summary,
+  description: data.seoDescription ?? data.summary,
   datePublished: data.published.toISOString(),
   dateModified: (data.updated ?? data.published).toISOString(),
   author: {
     '@type': 'Person',
+    '@id': AUTHOR_ID,
     name: SITE.name,
     alternateName: SITE.alternateNames,
     url: SITE.url,
   },
+  publisher: authorRef(),
   image: absolute(image, SITE.url),
   keywords: data.tags.join(', '),
   mainEntityOfPage: absolute(`/blog/${post.id}/`, SITE.url),
+  // Both help an engine judge whether this answers a query before fetching it.
+  wordCount: (post.body ?? '').split(/\s+/).filter(Boolean).length,
+  timeRequired: `PT${minutes}M`,
+  inLanguage: SITE.locale,
+  isAccessibleForFree: true,
 };
-const minutes = readingMinutes(post.body ?? '');
+
+const structuredData: Schema[] = [
+  blogPosting,
+  breadcrumbs([
+    { name: 'Home', path: '/' },
+    { name: 'Blog', path: '/blog/' },
+    { name: data.title, path: `/blog/${post.id}/` },
+  ]),
+];
 ---
 
 <BaseLayout
   title={data.title}
-  description={data.summary}
+  fullTitle={data.seoTitle}
+  description={data.seoDescription ?? data.summary}
   image={image}
   article={{ published: data.published, updated: data.updated, tags: data.tags }}
-  structuredData={blogPosting}
+  structuredData={structuredData}
 >
   <header class="shell pt-12 pb-10 sm:pt-16">
     <div>

@@ -10,18 +10,64 @@ import PageLayout from '../../layouts/PageLayout.astro';
 import Icon from '../../components/ui/Icon.astro';
 import Reveal from '../../components/ui/Reveal.astro';
 import { longDate, readingMinutes } from '../../lib/format';
+import { authorRef, breadcrumbs, itemList, type Schema } from '../../lib/schema';
 import { href } from '../../lib/url';
+import { SITE } from '../../data/site';
+import { absolute } from '../../lib/url';
 
 const posts = (await getCollection('posts', (p) => !p.data.draft)).sort(
   (a, b) => b.data.published.getTime() - a.data.published.getTime(),
 );
+
+/**
+ * `Blog` plus an `ItemList` of the posts.
+ *
+ * The `Blog` node is what makes an engine treat this as a publication with a
+ * history rather than a page that happens to carry links, which is the
+ * difference between posts being crawled on a schedule and being crawled once.
+ */
+const structuredData: Schema[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Blog',
+    name: `Blog · ${SITE.name}`,
+    description:
+      'Experiments on language models, agent systems and evaluation, written up with the numbers.',
+    url: absolute('/blog/', SITE.url),
+    author: authorRef(),
+    publisher: authorRef(),
+    inLanguage: SITE.locale,
+    blogPost: posts.map((post) => ({
+      '@type': 'BlogPosting',
+      headline: post.data.title,
+      description: post.data.summary,
+      datePublished: post.data.published.toISOString(),
+      url: absolute(`/blog/${post.id}/`, SITE.url),
+    })),
+  },
+  itemList(
+    'Posts',
+    'Write-ups of experiments on language models, agents and evaluation.',
+    posts.map((post) => ({
+      name: post.data.title,
+      path: `/blog/${post.id}/`,
+      description: post.data.summary,
+    })),
+  ),
+  breadcrumbs([
+    { name: 'Home', path: '/' },
+    { name: 'Blog', path: '/blog/' },
+  ]),
+];
 ---
 
 <PageLayout
   eyebrow="Blog"
   title="Blog"
-  description="Long-form posts on evaluating language models and the systems built around them."
+  fullTitle="Blog: LLM Evaluation, AI Agents & the Systems Around Them"
+  description="Experiments on language models, AI agents and evaluation, written up with the numbers: what I ran, what came back, and where the result stops holding."
   lede="Experiments I ran to answer a question, written up with the numbers."
+  structuredData={structuredData}
 >
   {
     posts.length > 0 ? (

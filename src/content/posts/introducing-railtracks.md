@@ -1,6 +1,9 @@
 ---
 title: 'Railtracks: build your own agent harness in plain Python'
 summary: Railtracks is the open-source agent framework I designed at Railtown AI. Every part of an agent is an ordinary Python object you can read, debug and replace, from the loop to the record of each run.
+seoTitle: 'Railtracks: Build Your Own AI Agent Harness in Plain Python'
+seoDescription: >-
+  Railtracks is a free, open-source AI agent framework in plain Python. Every part of an agent is an ordinary object you can read, debug and replace.
 published: 2026-09-30
 tags: [agents, open-source, framework]
 image: /og/introducing-railtracks.png

@@ -1297,3 +1297,71 @@
   font-size: 0.8125rem;
   color: var(--c-text-muted);
 }
+
+/* ── Question list ─────────────────────────────────────────────────────────
+   A hairline-divided accordion, used for the questions under a tool.
+
+   Collapsed by default because the instrument is the point and the prose is
+   support. Collapsed, not hidden: the content is in the markup, reachable in
+   one click, and readable by anything that parses the page. Text a crawler can
+   reach but a visitor cannot is cloaking, and an accordion is the honest way
+   to keep a page spare without hiding anything.
+
+   `<details>` also means this works with no JavaScript, and Ctrl+F in Chrome
+   opens a closed one to reveal the match. */
+.faq-item {
+  border-top: 1px solid var(--c-line);
+}
+
+.faq-item > summary {
+  display: flex;
+  align-items: baseline;
+  gap: 0.875rem;
+  padding: 1.125rem 0;
+  cursor: pointer;
+  list-style: none;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  transition: color var(--dur-base, 180ms) ease;
+}
+
+/* Safari and old Chrome draw their own triangle without this. */
+.faq-item > summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-item > summary:hover {
+  color: var(--c-accent);
+}
+
+.faq-item > summary:focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 3px;
+}
+
+/* The marker is the only moving part: a plus that becomes a minus. */
+.faq-item > summary::after {
+  content: '+';
+  margin-left: auto;
+  flex: none;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.875rem;
+  color: var(--c-text-faint);
+  transition: transform var(--dur-base, 180ms) ease;
+}
+
+.faq-item[open] > summary::after {
+  content: '−';
+}
+
+.faq-item[open] > summary {
+  color: var(--c-accent);
+}
+
+.faq-answer {
+  padding: 0 0 1.375rem 0;
+  max-width: var(--prose-max, 62ch);
+  font-size: 0.875rem;
+  line-height: 1.75;
+  color: var(--c-text-muted);
+}

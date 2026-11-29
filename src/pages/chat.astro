@@ -11,14 +11,19 @@
  */
 import PageLayout from '../layouts/PageLayout.astro';
 import ChatPage from '../components/chat/ChatPage';
+import { breadcrumbs } from '../lib/schema';
 ---
 
 <PageLayout
   hideChatDock
   title="Ask"
   eyebrow="04 Assistant"
-  description="Ask about the work on this site. Answers come from its own pages, with sources."
+  description="Ask a question about the projects, tools and writing on this site. Answers are drawn from its own pages and cite the page they came from, so you can check them."
   lede="Answers come from this site's own pages, with links back to them."
+  structuredData={breadcrumbs([
+    { name: 'Home', path: '/' },
+    { name: 'Ask', path: '/chat/' },
+  ])}
 >
   <ChatPage client:load />
 </PageLayout>

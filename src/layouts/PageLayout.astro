@@ -11,6 +11,8 @@ import HudRing from '../components/decor/HudRing.astro';
 
 interface Props {
   title: string;
+  /** Whole `<title>`, when the search-facing one differs from the masthead. */
+  fullTitle?: string;
   description: string;
   /** Short line under the title. Defaults to `description`. */
   lede?: string;
@@ -24,6 +26,7 @@ interface Props {
 
 const {
   title,
+  fullTitle,
   description,
   lede,
   eyebrow,
@@ -36,6 +39,7 @@ const hasAction = Astro.slots.has('action');
 
 <BaseLayout
   title={title}
+  fullTitle={fullTitle}
   description={description}
   noindex={noindex}
   hideChatDock={hideChatDock}

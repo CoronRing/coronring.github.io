@@ -51,6 +51,17 @@ const projects = defineCollection({
       /** One-line hook shown on the card. */
       summary: z.string().max(200),
       /**
+       * Search-facing metadata.
+       *
+       * A project's `title` is its name, which is the right thing to show
+       * someone already here and the wrong thing to put in a `<title>` alone:
+       * "NewsRing" matches nothing anyone types. These three fields let a page
+       * answer a query without the name on screen having to change.
+       */
+      seoTitle: z.string().optional(),
+      seoDescription: z.string().optional(),
+      keywords: z.array(z.string()).default([]),
+      /**
        * Phrases of the summary to pick out wherever it is shown as copy, written
        * exactly as they appear in it. See `lib/emphasis.ts`.
        */
@@ -122,6 +133,15 @@ const posts = defineCollection({
     title: z.string(),
     /** One or two sentences: the card line, the meta description and the lede. */
     summary: z.string().max(220),
+    /**
+     * Search-facing overrides.
+     *
+     * `summary` is the lede a reader sees under the title, and it is often
+     * longer than a search result will show. These let the snippet be cut
+     * deliberately rather than by Google, without shortening the page itself.
+     */
+    seoTitle: z.string().optional(),
+    seoDescription: z.string().max(165).optional(),
     published: z.coerce.date(),
     /** Set when a post is revised after publication; shown beside the date. */
     updated: z.coerce.date().optional(),
