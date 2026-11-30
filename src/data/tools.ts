@@ -83,7 +83,7 @@ export const TOOLS: readonly ToolEntry[] = [
     offline: false,
     network:
       'Reads LiteLLM’s public price list from GitHub, or its jsDelivr mirror, each time the page opens. Your text is never sent anywhere, and the request carries nothing but its own URL.',
-    seoTitle: 'Token Counter for GPT, Claude & Gemini — Free LLM Pricing',
+    seoTitle: 'Token Counter for GPT, Claude & Gemini: Free LLM Pricing',
     seoDescription:
       'Free token counter and price calculator for GPT, Claude, Gemini and 2,400 more LLMs. Paste a prompt, see tokens and compare cost per provider, in your browser.',
     keywords: [
@@ -128,7 +128,7 @@ export const TOOLS: readonly ToolEntry[] = [
     offline: false,
     network:
       'The diff itself runs in this tab. The semantic comparison is opt-in per click: pressing it sends both texts to this site’s backend to be embedded, and nothing is stored there.',
-    seoTitle: 'Text Diff: Compare Two Texts Online, Free — Word & Meaning',
+    seoTitle: 'Free Text Diff: Compare Two Texts by Word and by Meaning',
     seoDescription:
       'Free online text diff. Compare two revisions with Myers alignment, word-level highlighting and a real similarity ratio, then check whether the meaning moved.',
     keywords: [
@@ -293,7 +293,7 @@ export const TOOLS: readonly ToolEntry[] = [
     offline: false,
     network:
       'Downloads the Python runtime and any packages from public CDNs on first use. Your code runs in this tab and is never sent anywhere.',
-    seoTitle: 'Run Python in Your Browser, Free — Real PyPI Packages',
+    seoTitle: 'Run Python in Your Browser, Free, with Real PyPI Packages',
     seoDescription:
       'Run real Python in a browser tab with packages from PyPI. CPython compiled to WebAssembly: no account, no install, and your code never leaves the page.',
     keywords: [
@@ -407,7 +407,7 @@ export const TOOLS: readonly ToolEntry[] = [
     status: 'live',
     group: 'text',
     offline: true,
-    seoTitle: 'Regex Tester & Explainer: Match, Replace, Filter — Free',
+    seoTitle: 'Free Regex Tester & Explainer: Match, Replace, Filter',
     seoDescription:
       'Free regex tester that explains the pattern in English, previews replacements, filters lines, and warns about catastrophic backtracking before it hangs.',
     keywords: [
@@ -444,7 +444,7 @@ export const TOOLS: readonly ToolEntry[] = [
     status: 'live',
     group: 'generate',
     offline: true,
-    seoTitle: 'Random Generator: Numbers, Strings & Dice — Seeded or Secure',
+    seoTitle: 'Random Generator: Numbers, Strings & Dice, Seeded or Secure',
     seoDescription:
       'Free random generator for numbers, lists, strings, passwords and dice, where you pick the source: a seeded sequence you can reproduce, or a secure one.',
     keywords: [
@@ -517,7 +517,7 @@ export const TOOLS: readonly ToolEntry[] = [
     status: 'live',
     group: 'runtime',
     offline: true,
-    seoTitle: 'Break Reminder That Fires When Minimised — Free',
+    seoTitle: 'Free Break Reminder That Still Fires When Minimised',
     seoDescription:
       'A break and rest timer that keeps its deadline after you minimise the window, which is exactly when ordinary browser timers stop counting. Free, no install.',
     keywords: [

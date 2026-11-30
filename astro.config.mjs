@@ -6,6 +6,7 @@ import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
 import { corpusIntegration } from './scripts/build-corpus.mjs';
+import { sitemapAliases } from './scripts/sitemap-aliases.mjs';
 import { rehypeTableScroll } from './scripts/rehype-table-scroll.mjs';
 
 /**
@@ -24,6 +25,8 @@ export default defineConfig({
     // `/404` and `/viewer` are `noindex`; listing them would contradict their own meta tag.
     sitemap({ filter: (page) => !/\/(404|viewer)\/?$/.test(new URL(page).pathname) }),
     corpusIntegration(),
+    // After the sitemap integration: it reads that integration's output.
+    sitemapAliases(),
   ],
   vite: {
     plugins: [tailwindcss()],
