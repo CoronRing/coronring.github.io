@@ -18,6 +18,15 @@ import { useChat } from './useChat';
  * a question, and every line above the box is a line between them and asking.
  * What survives is the status strip, which is the honest disclosure that this
  * runs on a free tier and may be answering from a fallback model.
+ *
+ * ## When the backend is gone
+ *
+ * Nothing here changes. On `/chat` the assistant *is* the page, and someone
+ * who navigated to it deliberately is owed the reason it is empty rather than
+ * a blank screen — the composer stays live and the banner in `Conversation`
+ * says what the probe found. The home page is the opposite case: a visitor
+ * there did not ask for an assistant, so the band hides itself instead. That
+ * is the page's decision and lives in the page, next to `data-chat-band`.
  */
 export default function ChatPage(): ReactElement {
   const chat = useChat(true);

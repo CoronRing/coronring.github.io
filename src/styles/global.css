@@ -166,6 +166,30 @@
     flex: none;
   }
 
+  /*
+   * A key phrase inside body copy, set as a link rather than in bold. See
+   * `components/ui/Emph.tsx` for why. Dashed so it is legible as a link at
+   * body size without the weight of a solid rule, and in the text colour so
+   * a paragraph with three of them still reads as a paragraph. Hover fills
+   * it with the accent, which is the same gesture the tag chips make.
+   */
+  .emph-link {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-style: dashed;
+    text-decoration-color: var(--c-accent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+  .emph-link:hover {
+    background-color: var(--c-accent-fill);
+    color: var(--c-accent-on-fill);
+    text-decoration-color: transparent;
+  }
+
   /* ── Onward links ───────────────────────────────────────────────── */
 
   /*

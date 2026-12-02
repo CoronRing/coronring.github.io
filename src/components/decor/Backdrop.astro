@@ -1,34 +1,102 @@
 ---
 /**
- * Backdrop — the fixed atmospheric layer behind all page content.
+ * Backdrop — the fixed decorative layer behind all page content.
  *
- * Four stacked decorative elements, back to front:
+ * Four stacked elements, back to front:
  *   1. blueprint grid  — structure, opacity scaled per theme
- *   2. aurora bloom    — the soft off-axis colour wash in the reference's
- *                        top-right corner; near-invisible in light, present
- *                        in dark (`--bloom-alpha`)
+ *   2. polygon field   — flat outlined shapes, drawn once at build time
  *   3. horizon rule    — a single full-bleed hairline, the reference's most
  *                        recognisable piece of page furniture
- *   4. film grain      — SVG turbulence, kills banding across the bloom
+ *   4. film grain      — SVG turbulence, kills banding on flat ground
+ *
+ * ## Why shapes rather than a wash
+ *
+ * The reference sites build depth by layering flat planes, never by blurring
+ * light into the ground. A blurred radial gradient is also the single most
+ * recognisable signature of a generated layout, so it is worth the swap on
+ * its own. Colour comes from `--c-shape-*` and the two alphas, so a different
+ * hue is a token change rather than an edit here.
+ *
+ * The field is deterministic: the generator below runs at build time with a
+ * fixed sequence, so every page ships the same shapes and nothing shifts
+ * between a server render and the client.
  *
  * Fixed, `pointer-events-none`, and `aria-hidden`: it never intercepts input
  * and never reaches the accessibility tree. Rendered once, in BaseLayout.
  */
+
+/** One polygon in the field. */
+interface Shape {
+  /** `cx cy r` in the 1200×800 view box. */
+  cx: number;
+  cy: number;
+  r: number;
+  /** Corner count — 3 to 7, so no two neighbours share a silhouette. */
+  sides: number;
+  /** Degrees, so sibling shapes do not line up on the same axis. */
+  rotation: number;
+  /** Filled shapes sit behind outlined ones and carry the lower alpha. */
+  filled: boolean;
+}
+
+/** The regular polygon's points, as an SVG `points` attribute. */
+function points({ cx, cy, r, sides, rotation }: Shape): string {
+  const start = (rotation * Math.PI) / 180 - Math.PI / 2;
+  return Array.from({ length: sides }, (_, i) => {
+    const angle = start + (i * 2 * Math.PI) / sides;
+    return `${(cx + r * Math.cos(angle)).toFixed(1)},${(cy + r * Math.sin(angle)).toFixed(1)}`;
+  }).join(' ');
+}
+
+/**
+ * Placed by hand rather than generated: a random field clumps, and the one
+ * thing this layer must not do is draw the eye away from the type. Shapes sit
+ * in the margins and across the top-right quadrant, large
+ * and few, with the corner counts varied so the field never reads as a
+ * pattern.
+ */
+const FIELD: Shape[] = [
+  { cx: 1010, cy: 120, r: 240, sides: 6, rotation: 12, filled: true },
+  { cx: 1120, cy: 330, r: 160, sides: 3, rotation: -24, filled: false },
+  { cx: 880, cy: 420, r: 300, sides: 5, rotation: 40, filled: false },
+  { cx: 1180, cy: 640, r: 210, sides: 7, rotation: 8, filled: false },
+  { cx: 120, cy: 560, r: 230, sides: 4, rotation: 18, filled: false },
+  { cx: -40, cy: 180, r: 180, sides: 5, rotation: -10, filled: true },
+  { cx: 420, cy: 740, r: 190, sides: 6, rotation: 30, filled: false },
+];
 ---
 
 <div aria-hidden="true" class="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
   <div class="grid-backdrop absolute inset-0"></div>
 
-  <!-- Aurora bloom, anchored off the top-right corner. -->
-  <div
-    class="absolute top-[-25vh] right-[-15vw] h-[80vh] w-[70vw]"
-    style="opacity: var(--bloom-alpha); background:
-      radial-gradient(closest-side at 60% 40%, #2b6cb0 0%, transparent 70%),
-      radial-gradient(closest-side at 35% 60%, #7a3fa8 0%, transparent 70%),
-      radial-gradient(closest-side at 55% 75%, #1f7a63 0%, transparent 72%);
-      filter: blur(60px);"
+  <!-- Polygon field. `slice` keeps the shapes' proportions at every viewport. -->
+  <svg
+    class="absolute inset-0 h-full w-full"
+    viewBox="0 0 1200 800"
+    preserveAspectRatio="xMidYMid slice"
   >
-  </div>
+    {
+      FIELD.filter((s) => s.filled).map((s) => (
+        <polygon
+          points={points(s)}
+          fill="var(--c-shape-fill)"
+          fill-opacity="var(--shape-fill-alpha)"
+        />
+      ))
+    }
+    {
+      FIELD.filter((s) => !s.filled).map((s) => (
+        <polygon
+          points={points(s)}
+          fill="none"
+          stroke="var(--c-shape-stroke)"
+          stroke-opacity="var(--shape-stroke-alpha)"
+          stroke-width="1"
+          vector-effect="non-scaling-stroke"
+        />
+      ))
+    }
+  </svg>
 
   <!-- Horizon: one hairline across the full width. -->
   <div class="bg-line absolute inset-x-0 top-[46vh] h-px opacity-60"></div>

@@ -98,6 +98,62 @@ export async function health(signal?: AbortSignal): Promise<ChatHealth | null> {
   }
 }
 
+/**
+ * Remembers, for this tab only, that the backend did not answer.
+ *
+ * The assistant runs on free-tier hosting that has twice gone away for good.
+ * When it is down, every surface on every page would otherwise re-probe and
+ * wait for the same timeout, so the first failure is recorded and the rest of
+ * the session skips the request. `sessionStorage` rather than `localStorage`:
+ * a backend that comes back should be found again on the visitor's next
+ * visit, not weeks later.
+ */
+const DOWN_KEY = 'site-chat:unreachable';
+
+function rememberDown(): void {
+  try {
+    sessionStorage.setItem(DOWN_KEY, '1');
+  } catch {
+    /* Private mode, or storage disabled. The probe simply runs again. */
+  }
+}
+
+function knownDown(): boolean {
+  try {
+    return sessionStorage.getItem(DOWN_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+/** In-flight or completed probe for this document, shared by every surface. */
+let probe: Promise<ChatHealth | null> | null = null;
+
+/**
+ * The health probe, run at most once per page load.
+ *
+ * Deliberately takes no caller `AbortSignal`. The result is shared, so one
+ * surface unmounting must not cancel a check another is waiting on — a
+ * per-component signal plus a React strict-mode remount aborts the only probe
+ * in flight, which reports a live backend as dead.
+ *
+ * It carries its own deadline instead. A host that has been released does not
+ * refuse the connection, it swallows it, and the browser will sit on a dead
+ * TCP handshake for far longer than anyone will look at the page. Surfaces
+ * that hide themselves on a failed probe are only as quick as this number.
+ */
+const PROBE_TIMEOUT_MS = 4_000;
+
+export function sharedHealth(): Promise<ChatHealth | null> {
+  if (probe) return probe;
+  if (knownDown()) return Promise.resolve(null);
+  probe = health(AbortSignal.timeout(PROBE_TIMEOUT_MS)).then((result) => {
+    if (!result) rememberDown();
+    return result;
+  });
+  return probe;
+}
+
 /** Opening prompts for an empty transcript. Falls back to a static set. */
 export async function suggestions(signal?: AbortSignal): Promise<string[]> {
   try {

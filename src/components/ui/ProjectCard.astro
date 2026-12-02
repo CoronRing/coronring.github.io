@@ -8,10 +8,15 @@
  *
  * One component for both the home flow and the projects index — a second
  * variant is how two grids start looking like two different sites.
+ *
+ * There is no "open" row at the foot. The whole card is one link, so a row
+ * saying so was a control drawn inside a control; the hover state on the
+ * border and the title carries it instead. Dropping it also puts the stack
+ * line last, which means it sits on the floor of every card in a row and the
+ * line is level across the grid however long the summaries run.
  */
 import type { CollectionEntry } from 'astro:content';
 import MediaFrame from './MediaFrame.astro';
-import Icon from './Icon.astro';
 import Emph from './Emph';
 import { href } from '../../lib/url';
 
@@ -94,32 +99,12 @@ const STATUS_LABEL = {
 
     <ul
       class:list={[
-        'text-faint mt-4 flex flex-wrap gap-x-3 gap-y-1 font-mono text-[10px] uppercase',
+        'border-line text-faint group-hover:border-fg mt-5 flex flex-wrap gap-x-3 gap-y-1 border-t pt-4 font-mono text-[10px] uppercase transition-colors duration-[var(--dur-base)]',
+        compact && 'max-lg:mt-3 max-lg:pt-3',
         compact && 'max-lg:hidden',
       ]}
     >
       {data.tech.slice(0, 3).map((t) => <li>{t}</li>)}
     </ul>
-
-    <!--
-      The whole card is the link; this row says so in words. A bare arrow in
-      the corner was the only cue, and at 15px in the faint colour it read as
-      decoration rather than a way in.
-    -->
-    <div
-      class:list={[
-        'border-line group-hover:border-fg mt-5 flex items-center justify-between gap-4 border-t pt-4 transition-colors duration-[var(--dur-base)]',
-        compact && 'max-lg:mt-3 max-lg:pt-3',
-      ]}
-    >
-      <span class="group-hover:text-accent text-sm font-semibold transition-colors">
-        Open blueprint
-      </span>
-      <Icon
-        name="arrow-right"
-        size={16}
-        class="group-hover:text-accent shrink-0 transition-[color,transform] duration-[var(--dur-base)] group-hover:translate-x-1"
-      />
-    </div>
   </div>
 </a>

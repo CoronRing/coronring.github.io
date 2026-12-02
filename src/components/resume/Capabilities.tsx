@@ -66,6 +66,8 @@ export interface Proof {
   claim: string;
   /** Phrases of the claim to pick out. */
   emphasis?: readonly string[];
+  /** Where each picked-out phrase goes. A phrase with no entry is plain. */
+  links?: Readonly<Record<string, string>>;
   /** Pre-formatted credit, e.g. `"Applied ML Engineer · Railtown AI · 2023–2025"`. */
   source?: string;
 }
@@ -78,6 +80,8 @@ export interface Pillar {
   readonly body: string;
   /** Phrases of the body to pick out. */
   readonly emphasis?: readonly string[];
+  /** Where each picked-out phrase goes. A phrase with no entry is plain. */
+  readonly links?: Readonly<Record<string, string>>;
   readonly tags: readonly string[];
   readonly proof: readonly Proof[];
 }
@@ -183,7 +187,7 @@ export default function Capabilities({ pillars, label }: Props): React.ReactElem
               <div id={bodyId} className="cap-body" aria-hidden={!on}>
                 <div className="min-h-0">
                   <p className="text-muted prose-measure pt-3 text-[15px] leading-relaxed">
-                    <Emph text={item.body} phrases={item.emphasis} />
+                    <Emph text={item.body} phrases={item.emphasis} links={item.links} />
                   </p>
                   <ul className="mt-4 flex flex-wrap gap-2 pb-1">
                     {item.tags.map((t) => (
@@ -205,7 +209,7 @@ export default function Capabilities({ pillars, label }: Props): React.ReactElem
       {/* ── On a phone: the held capability, under its tab ───────── */}
       <div key={`now-${pillar.id}`} className="cap-now lg:hidden">
         <p className="text-muted text-[15px] leading-relaxed">
-          <Emph text={pillar.body} phrases={pillar.emphasis} />
+          <Emph text={pillar.body} phrases={pillar.emphasis} links={pillar.links} />
         </p>
         <ul className="mt-3 flex flex-wrap gap-1.5">
           {pillar.tags.map((t) => (
@@ -247,7 +251,7 @@ export default function Capabilities({ pillars, label }: Props): React.ReactElem
               )}
               <span className="min-w-0">
                 <span className="text-muted block text-sm leading-snug lg:text-[15px]">
-                  <Emph text={p.claim} phrases={p.emphasis} />
+                  <Emph text={p.claim} phrases={p.emphasis} links={p.links} />
                 </span>
                 {p.source && (
                   <span className="text-faint mt-1 block font-mono text-[9.5px] tracking-wide uppercase lg:mt-2 lg:text-[10px]">

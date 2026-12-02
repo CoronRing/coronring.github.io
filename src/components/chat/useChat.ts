@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import {
   ask,
-  health,
+  sharedHealth,
   suggestions as fetchSuggestions,
   type ChatHealth,
   type ChatMessage,
@@ -45,6 +45,13 @@ export interface UseChat {
   status: ChatHealth | null;
   /** False once a health check has failed — used to explain a disabled composer. */
   reachable: boolean;
+  /**
+   * The probe has finished. Distinct from `reachable`, which is optimistic
+   * while a check is in flight: a surface that hides itself on a dead backend
+   * must wait for `settled` or it would hide a working one for a moment on
+   * every load.
+   */
+  settled: boolean;
   suggestions: string[];
   send: (text: string) => void;
   reset: () => void;
@@ -99,7 +106,7 @@ export function useChat(active: boolean = true): UseChat {
     probedRef.current = true;
     const controller = new AbortController();
 
-    void health(controller.signal).then((result) => {
+    void sharedHealth().then((result) => {
       if (!mountedRef.current) return;
       setStatus(result);
       setSettled(true);
@@ -220,6 +227,7 @@ _(cut off — ask again for the rest)_`,
     busy,
     status,
     reachable: !settled || status !== null,
+    settled,
     suggestions,
     send,
     reset,

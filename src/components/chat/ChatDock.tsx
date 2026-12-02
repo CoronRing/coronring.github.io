@@ -118,7 +118,14 @@ export default function ChatDock(): ReactElement {
   const [beckon, setBeckon] = useState(false);
   /** Held back on a phone while the home page's first screen is showing. */
   const [covering, setCovering] = useState(false);
-  const chat = useChat(open);
+  /*
+   * Probes on mount rather than on open, because the dock has to know whether
+   * to exist at all before anyone clicks it. The probe is shared across every
+   * surface on the page and skipped for the rest of the session once it has
+   * failed once, so this costs one request per page load at worst and none
+   * after the first failure. See `sharedHealth` in `lib/site-chat-api.ts`.
+   */
+  const chat = useChat(true);
   const mood = useMood();
   const panelRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -256,6 +263,15 @@ export default function ChatDock(): ReactElement {
   useEffect(() => {
     if (chat.messages.length > 0) setNudged(false);
   }, [chat.messages.length]);
+
+  /*
+   * No backend, no button. Offering a conversation that cannot happen is
+   * worse than not offering one, and the visitor loses nothing they knew
+   * about. Held until the probe settles so a live assistant never blinks out.
+   */
+  if (chat.settled && !chat.reachable) {
+    return <div data-corpus-skip hidden />;
+  }
 
   if ((eclipsed || covering) && !open) {
     return <div data-corpus-skip hidden />;

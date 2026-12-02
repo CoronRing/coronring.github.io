@@ -144,6 +144,13 @@ type ProofSpec = {
   claim: string;
   /** Phrases of the claim to pick out, as they appear in it. */
   emphasis?: string[];
+  /**
+   * Where a picked-out phrase goes. A phrase listed in `emphasis` with no
+   * entry here renders as plain text rather than in bold — see
+   * `components/ui/Emph.tsx`. Paths are site-relative and run through
+   * `href()` on the way out.
+   */
+  links?: Record<string, string>;
   entry?: string;
   credit?: 'role' | 'org';
 } & ({ figure: string } | { logo: string; alt: string });
@@ -156,6 +163,8 @@ interface PillarSpec {
   body: string;
   /** Phrases of the body to pick out, as they appear in it. */
   emphasis?: string[];
+  /** Where a picked-out phrase goes. See `ProofSpec['links']`. */
+  links?: Record<string, string>;
   tags: string[];
   proof: ProofSpec[];
 }
@@ -167,24 +176,28 @@ const PILLAR_SPECS: PillarSpec[] = [
     title: 'Agent systems',
     body: 'Agents that plan, call tools and recover from their own failures, built to stay up in production.',
     emphasis: ['recover from their own failures', 'stay up in production'],
+    links: { 'recover from their own failures': '/projects/railtracks' },
     tags: ['Tool use', 'Orchestration', 'Evals'],
     proof: [
       {
         figure: '17',
         claim: 'Agents delivered to production',
         emphasis: ['delivered to production'],
+        links: { 'delivered to production': '/resume' },
         entry: '02-railtown-mle',
       },
       {
         figure: '1st',
         claim: 'Agentic framework in Canada: Railtracks, which I designed and built',
         emphasis: ['Railtracks'],
+        links: { Railtracks: '/projects/railtracks' },
         entry: '02-railtown-mle',
       },
       {
         figure: '3',
         claim: 'Years of experience shipping machine learning',
         emphasis: ['shipping machine learning'],
+        links: { 'shipping machine learning': '/resume' },
       },
     ],
   },
@@ -194,6 +207,7 @@ const PILLAR_SPECS: PillarSpec[] = [
     title: 'Evaluation',
     body: 'If it cannot be measured, it should not ship. Benchmarks, and the harness that keeps scores comparable.',
     emphasis: ['it should not ship', 'keeps scores comparable'],
+    links: { 'keeps scores comparable': '/projects/evalring' },
     tags: ['Benchmarks', 'Hallucination', 'Safety'],
     proof: [
       {
@@ -207,6 +221,7 @@ const PILLAR_SPECS: PillarSpec[] = [
         figure: '91%',
         claim: 'User preference for a multi-model ensemble in A/B tests',
         emphasis: ['multi-model ensemble'],
+        links: { 'multi-model ensemble': '/resume' },
         entry: '04-railtown-ds',
       },
     ],
@@ -217,6 +232,7 @@ const PILLAR_SPECS: PillarSpec[] = [
     title: 'Background',
     body: 'A master’s in applied AI, on top of an engineering degree that started at the hardware.',
     emphasis: ['master’s in applied AI', 'started at the hardware'],
+    links: { 'master’s in applied AI': '/resume' },
     tags: ['MScAC', 'Computer Engineering', 'Machine learning'],
     proof: [
       {
@@ -225,6 +241,7 @@ const PILLAR_SPECS: PillarSpec[] = [
         claim:
           'MScAC, Master of Science in Applied Computing, Artificial Intelligence specialization',
         emphasis: ['Artificial Intelligence specialization'],
+        links: { 'Artificial Intelligence specialization': '/resume' },
         entry: '10-uoft-msc',
         credit: 'org',
       },
@@ -233,6 +250,7 @@ const PILLAR_SPECS: PillarSpec[] = [
         alt: 'University of British Columbia',
         claim: 'BASc Computer Engineering (CPEN), machine learning focus',
         emphasis: ['machine learning focus'],
+        links: { 'machine learning focus': '/resume' },
         entry: '11-ubc-basc',
         credit: 'org',
       },
@@ -283,17 +301,25 @@ function logo(file: string, alt: string): ProofMark {
   return { kind: 'logo', src: href(`/media/logos/${file}`), alt, ratio: w / h };
 }
 
+/** Site-relative destinations through `href()`, so the base path is applied once. */
+function resolve(links?: Record<string, string>): Record<string, string> | undefined {
+  if (!links) return undefined;
+  return Object.fromEntries(Object.entries(links).map(([phrase, to]) => [phrase, href(to)]));
+}
+
 const PILLARS: Pillar[] = PILLAR_SPECS.map((spec) => ({
   id: spec.id,
   index: spec.index,
   title: spec.title,
   body: spec.body,
   emphasis: spec.emphasis,
+  links: resolve(spec.links),
   tags: spec.tags,
   proof: spec.proof.map((p) => ({
     mark: 'figure' in p ? { kind: 'figure', text: p.figure } : logo(p.logo, p.alt),
     claim: p.claim,
     emphasis: p.emphasis,
+    links: resolve(p.links),
     source: p.entry ? credit(p.entry, p.credit ?? 'role') : undefined,
   })),
 }));
@@ -467,7 +493,7 @@ const showcaseTools: ShowcaseTool[] = liveTools.map((t) => ({
       <Reveal>
         <p class="eyebrow eyebrow-marked">Contact</p>
         <h2 id="contact-h" class="display mt-5 max-w-3xl text-4xl sm:text-5xl lg:text-6xl">
-          Building something that has to think for itself?
+          Collaboration?
         </h2>
         <div class="mt-10 flex flex-wrap items-center gap-4">
           <a
@@ -501,9 +527,21 @@ const showcaseTools: ShowcaseTool[] = liveTools.map((t) => ({
       The assistant belongs in the page: the one part of the site that
       answers questions should not be the one part you have to navigate away
       to reach. `client:visible`, so it costs nothing until it is scrolled
-      to. `/chat` still exists for a full-page conversation. */
+      to. `/chat` still exists for a full-page conversation.
+
+      `data-chat-band` marks the section for the script at the foot of this
+      file, which hides the whole thing — heading, link and all — when the
+      backend does not answer. The assistant runs on free hosting that has
+      gone away twice, and a band announcing a broken feature is worse than
+      no band. Hiding it also means `client:visible` never fires, so a dead
+      backend costs the page one probe and no hydration. */
   }
-  <section id="ask" aria-labelledby="ask-h" class="border-line border-t py-24 lg:py-32">
+  <section
+    id="ask"
+    data-chat-band
+    aria-labelledby="ask-h"
+    class="border-line border-t py-24 lg:py-32"
+  >
     <div class="shell">
       <Reveal>
         <SectionHead
@@ -576,3 +614,32 @@ const showcaseTools: ShowcaseTool[] = liveTools.map((t) => ({
     )
   }
 </BaseLayout>
+
+{
+  /*
+    The assistant band is removed from the page when the backend does not
+    answer, rather than left in place showing an error. It runs on free-tier
+    hosting that has twice been reclaimed, so "down" is a normal state and
+    not an incident worth telling a visitor about.
+
+    Here and not inside the island, because the heading, the section rule and
+    the "Full page" link are this page's markup, not the component's — and
+    because `ChatPage` is `client:visible`, so by the time it could decide
+    this for itself the band would already have been scrolled to and seen.
+    `sharedHealth` is the same probe the corner dock makes, so this adds no
+    request of its own.
+
+    `/chat` deliberately does not do this: someone who went there asked for
+    the assistant and is owed the reason it is empty.
+  */
+}
+<script>
+  import { sharedHealth } from '../lib/site-chat-api';
+
+  const band = document.querySelector<HTMLElement>('[data-chat-band]');
+  if (band) {
+    void sharedHealth().then((status) => {
+      if (!status) band.hidden = true;
+    });
+  }
+</script>

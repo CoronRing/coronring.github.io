@@ -6,6 +6,15 @@
  * so repeating them here would be pure duplication. What is left is the one
  * thing the rail cannot show: build provenance. Baked at compile time, which
  * makes it a genuine "is this deploy live?" signal.
+ *
+ * ## No status light
+ *
+ * There used to be a green dot reading "operational". It was a constant in
+ * the markup: it said the same thing on a healthy deploy and a broken one,
+ * which makes it decoration wearing the costume of an instrument. The strip
+ * is now the registration mark a press sheet carries instead — it is
+ * honestly ornamental, and it is the one thing on the page that uses the
+ * flow colours outside a chart.
  */
 import { SITE } from '../../data/site';
 
@@ -17,19 +26,21 @@ const year = new Date().getFullYear();
   <div
     class="shell text-faint flex flex-col gap-3 py-6 font-mono text-[11px] sm:flex-row sm:items-center sm:justify-between"
   >
-    <p>
+    <p class="flex items-center gap-3">
+      <!-- Registration mark: four flow colours, butted, no gap, as on a press sheet. -->
+      <span aria-hidden="true" class="flex">
+        <span class="size-2" style="background: var(--c-flow-main)"></span>
+        <span class="size-2" style="background: var(--c-flow-sub)"></span>
+        <span class="size-2" style="background: var(--c-flow-sub2)"></span>
+        <span class="size-2" style="background: var(--c-flow-tool)"></span>
+      </span>
+      <span>
       © {year}
       {SITE.name} ({SITE.alternateNames[0]})
+      </span>
     </p>
 
     <dl class="flex flex-wrap items-center gap-x-5 gap-y-1">
-      <div class="flex items-center gap-1.5">
-        <dt class="sr-only">Status</dt>
-        <dd class="text-ok inline-flex items-center gap-1.5">
-          <span aria-hidden="true" class="size-1.5 rounded-full bg-current"></span>
-          operational
-        </dd>
-      </div>
       <div class="flex gap-1.5">
         <dt>compiled</dt>
         <dd class="tabular">{builtAt}Z</dd>

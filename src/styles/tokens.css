@@ -111,7 +111,17 @@
   --shadow-lift: 0 2px 4px rgb(25 25 25 / 0.07), 0 18px 44px -18px rgb(25 25 25 / 0.2);
   --grid-alpha: 0.55;
   --noise-alpha: 0.02;
-  --bloom-alpha: 0.05;
+  /*
+   * The backdrop's polygon field. Flat outlined shapes on a flat ground, in
+   * place of a blurred colour wash: the reference sites build depth from
+   * layered planes, never from atmosphere. IKB blue is the one hue on the
+   * page that is not the accent, so the shapes never compete with it.
+   * Swapping the field to another hue is these two values and nothing else.
+   */
+  --c-shape-stroke: #2e54c8;
+  --c-shape-fill: #002fa7;
+  --shape-stroke-alpha: 0.3;
+  --shape-fill-alpha: 0.05;
   /*
    * The deck's ghost type. Hatched ink on paper needs less alpha than hatched
    * paper on ink to carry the same weight, so the two themes differ.
@@ -228,7 +238,10 @@
     --shadow-lift: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 24px 56px -22px rgb(0 0 0 / 1);
     --grid-alpha: 0.5;
     --noise-alpha: 0.04;
-    --bloom-alpha: 0.5;
+    --c-shape-stroke: #2e54c8;
+    --c-shape-fill: #002fa7;
+    --shape-stroke-alpha: 0.42;
+    --shape-fill-alpha: 0.085;
     --deck-ghost-alpha: 0.15;
   }
 }
@@ -281,6 +294,9 @@
   --shadow-lift: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 24px 56px -22px rgb(0 0 0 / 1);
   --grid-alpha: 0.5;
   --noise-alpha: 0.04;
-  --bloom-alpha: 0.5;
+  --c-shape-stroke: #2e54c8;
+  --c-shape-fill: #002fa7;
+  --shape-stroke-alpha: 0.42;
+  --shape-fill-alpha: 0.085;
   --deck-ghost-alpha: 0.15;
 }
