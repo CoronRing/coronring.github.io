@@ -55,6 +55,25 @@
   --c-accent-on-fill: #191919; /* text on top of an accent fill */
   --c-accent-soft: rgb(122 117 0 / 0.1);
   --c-accent-ring: rgb(122 117 0 / 0.4);
+  /*
+   * The emphasis mark under a key phrase (`.emph-link` in global.css): a
+   * dashed band in the accent yellow.
+   *
+   * Weight and depth both differ by theme. On paper the pure hazard hue has
+   * nothing to push against: it needs a chunky band rather than a rule, and a
+   * deeper, more golden yellow underneath it, or it reads as a smudge of
+   * light. On dark ground the hue raw is already the brightest thing on
+   * screen, and 2px of it is loud enough.
+   */
+  --c-emph-mark: #e8cb00;
+  --emph-dash: 7px;
+  --emph-dash-gap: 12px;
+  --emph-mark-h: 0.26em;
+  --emph-mark: repeating-linear-gradient(
+    to right,
+    var(--c-emph-mark) 0 var(--emph-dash),
+    transparent var(--emph-dash) var(--emph-dash-gap)
+  );
 
   /* ── Alert: crimson. Errors and the single loudest emphasis. ──────── */
   --c-alert: #be1414;
@@ -117,11 +136,21 @@
    * layered planes, never from atmosphere. IKB blue is the one hue on the
    * page that is not the accent, so the shapes never compete with it.
    * Swapping the field to another hue is these two values and nothing else.
+   *
+   * On paper the field is off (`--shape-opacity: 0`). Dark ground swallows a
+   * grid, so it needs a second layer to keep from reading as a void; paper
+   * does not, and a blue polygon over a light page is just a second thing
+   * competing with the type. The grid alone is the structure there.
    */
+  --shape-opacity: 0;
   --c-shape-stroke: #2e54c8;
   --c-shape-fill: #002fa7;
   --shape-stroke-alpha: 0.3;
   --shape-fill-alpha: 0.05;
+  /* Stroke weight and edge softness, so the field reads as a plane set back
+     from the page rather than as a drawing on top of it. */
+  --shape-width: 1.75;
+  --shape-blur: 0.7px;
   /*
    * The deck's ghost type. Hatched ink on paper needs less alpha than hatched
    * paper on ink to carry the same weight, so the two themes differ.
@@ -210,6 +239,10 @@
     --c-accent-on-fill: #191919;
     --c-accent-soft: rgb(255 250 0 / 0.1);
     --c-accent-ring: rgb(255 250 0 / 0.45);
+    --c-emph-mark: #fffa00;
+    --emph-dash: 5px;
+    --emph-dash-gap: 9px;
+    --emph-mark-h: 2px;
 
     --c-alert: #ff3b3b;
     --c-alert-soft: rgb(255 59 59 / 0.12);
@@ -238,10 +271,11 @@
     --shadow-lift: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 24px 56px -22px rgb(0 0 0 / 1);
     --grid-alpha: 0.5;
     --noise-alpha: 0.04;
-    --c-shape-stroke: #2e54c8;
-    --c-shape-fill: #002fa7;
-    --shape-stroke-alpha: 0.42;
-    --shape-fill-alpha: 0.085;
+    --shape-opacity: 1;
+    --c-shape-stroke: #1d3a8f;
+    --c-shape-fill: #001c66;
+    --shape-stroke-alpha: 0.5;
+    --shape-fill-alpha: 0.09;
     --deck-ghost-alpha: 0.15;
   }
 }
@@ -267,6 +301,10 @@
   --c-accent-on-fill: #191919;
   --c-accent-soft: rgb(255 250 0 / 0.1);
   --c-accent-ring: rgb(255 250 0 / 0.45);
+  --c-emph-mark: #fffa00;
+  --emph-dash: 5px;
+  --emph-dash-gap: 9px;
+  --emph-mark-h: 2px;
 
   --c-alert: #ff3b3b;
   --c-alert-soft: rgb(255 59 59 / 0.12);
@@ -294,9 +332,10 @@
   --shadow-lift: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 24px 56px -22px rgb(0 0 0 / 1);
   --grid-alpha: 0.5;
   --noise-alpha: 0.04;
-  --c-shape-stroke: #2e54c8;
-  --c-shape-fill: #002fa7;
-  --shape-stroke-alpha: 0.42;
-  --shape-fill-alpha: 0.085;
+  --shape-opacity: 1;
+  --c-shape-stroke: #1d3a8f;
+  --c-shape-fill: #001c66;
+  --shape-stroke-alpha: 0.5;
+  --shape-fill-alpha: 0.09;
   --deck-ghost-alpha: 0.15;
 }

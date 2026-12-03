@@ -348,6 +348,11 @@ const showcaseTools: ShowcaseTool[] = liveTools.map((t) => ({
     role={SITE.role}
     intro="I build agent systems, the evaluation tooling that keeps them honest, and the infrastructure both run on."
     introEmphasis={['agent systems', 'evaluation tooling', 'infrastructure']}
+    introLinks={{
+      'agent systems': href('/projects/railtracks'),
+      'evaluation tooling': href('/projects/evalring'),
+      infrastructure: href('/resume'),
+    }}
     links={SITE.social.map((s) => ({ label: s.label, href: s.href, icon: s.icon }))}
     indexHref={href('/projects')}
   />

@@ -187,5 +187,55 @@ const ogImage = absolute(image, SITE.url);
     */
     }
     <HashLanding />
+
+    <script>
+      /*
+       * Marks the page as arrived, which is what lets the emphasis marks draw
+       * themselves in (`.emph-link` in global.css).
+       *
+       * "Arrived" is the moment the visitor is actually looking at the page:
+       * the veil lifting where there is one, `load` where there is not. The
+       * veil element is still in the document if it is going to run at all —
+       * its own inline script removes it immediately otherwise — so its
+       * presence here is the test, with a ceiling in case the event never
+       * comes.
+       *
+       * Each mark is also numbered within its paragraph so a sentence with
+       * three of them draws left to right rather than all at once.
+       */
+      const ARRIVED = 'data-arrived';
+      /* Past the veil's own 7s hold, so this only ever covers a failure. */
+      const CEILING_MS = 9000;
+
+      function number(): void {
+        const seen = new Map<Element, number>();
+        for (const mark of document.querySelectorAll<HTMLElement>('.emph-link')) {
+          const block = mark.closest('p, li, h1, h2, h3, h4, blockquote') ?? document.body;
+          const i = seen.get(block) ?? 0;
+          seen.set(block, i + 1);
+          mark.style.setProperty('--emph-i', String(i));
+        }
+      }
+
+      function arrive(): void {
+        if (document.documentElement.hasAttribute(ARRIVED)) return;
+        number();
+        document.documentElement.setAttribute(ARRIVED, '');
+      }
+
+      function watch(): void {
+        document.documentElement.removeAttribute(ARRIVED);
+        if (document.getElementById('veil')) {
+          window.addEventListener('coronring:veil-lifted', arrive, { once: true });
+          window.setTimeout(arrive, CEILING_MS);
+          return;
+        }
+        if (document.readyState === 'complete') window.setTimeout(arrive, 120);
+        else window.addEventListener('load', () => window.setTimeout(arrive, 120), { once: true });
+      }
+
+      watch();
+      document.addEventListener('astro:page-load', watch);
+    </script>
   </body>
 </html>

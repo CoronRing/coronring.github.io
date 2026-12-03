@@ -77,7 +77,7 @@
 
   /* Sizes for the roster's full-page tabs (`.full-tab` in global.css). */
   .kit {
-    --full-tab-w: 4.25rem;
+    --full-tab-w: 3rem;
     --full-tab-slant: 0.875rem;
     /* Where the open tab's edge stops: row padding plus the 22px icon, plus air. */
     --full-tab-open-from: 3.5rem;

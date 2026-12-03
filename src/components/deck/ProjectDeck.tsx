@@ -50,6 +50,11 @@ import { href } from '../../lib/url';
  * frame rather than setting it, so the two can never disagree; the jump is
  * instant, which inside a pinned screen is invisible except as the cut.
  *
+ * The scroll walks the opening `WALK` frames only. The rest are on the deck
+ * and in the roster, but they are not on the way down the page: they are
+ * chosen, not scrolled to, and the scroll stops overruling the choice until it
+ * crosses into another walked frame's share.
+ *
  * On a phone the pinned screen is one column (see the phone section of
  * deck.css): the name and its sentence on the landing card, then, after one
  * small scroll, the name folded to a line, the exhibit, the frame's copy, and
@@ -93,10 +98,17 @@ interface Props {
   intro: string;
   /** Phrases of the intro to pick out. */
   introEmphasis?: readonly string[];
+  /** Each picked-out phrase to where it goes. See `ui/Emph.tsx`. */
+  introLinks?: Readonly<Record<string, string>>;
   /**
    * The handful of links that belong on a title card. They are the only way
    * off the landing card, so each one carries its mark: a row of plain words
    * in the body colour reads as a sentence, not as three buttons.
+   *
+   * The mark is all they carry. Three destinations everyone already knows by
+   * their logo do not need their names spelled beside them on the first
+   * screen; the label is the accessible name and the tooltip, which is where
+   * it belongs. See DESIGN.md §5.5.
    */
   links: ReadonlyArray<{ label: string; href: string; icon?: IconName }>;
   /** Where "all projects" goes. */
@@ -128,6 +140,19 @@ const EXIT_PX = 36;
  * over. The section's height in `deck.css` is built from the same two numbers.
  */
 const LEAD_VH = 0.12;
+
+/**
+ * How many frames the scroll itself walks.
+ *
+ * The deck is the first thing on the page, and a visitor who has to scroll
+ * through every frame to reach the rest of the site is paying for the roster
+ * whether or not they wanted it. So the scroll walks the opening three and
+ * then lets go; the frames past them are still on the deck and one click of
+ * the roster away, they just no longer stand between the visitor and the page
+ * below. The section's height follows from this, not from the roster's
+ * length — see `--deck-frames` in deck.css.
+ */
+const WALK = 3;
 
 /** Stages that draw their own picture and can be morphed into one another. */
 const DRAWN: ReadonlySet<string> = new Set(['railtracks', 'particle', 'news']);
@@ -169,6 +194,7 @@ export default function ProjectDeck({
   role,
   intro,
   introEmphasis,
+  introLinks,
   links,
   indexHref,
 }: Props): React.ReactElement {
@@ -198,6 +224,10 @@ export default function ProjectDeck({
 
   const frame = frames[index] ?? frames[0]!;
   const total = frames.length;
+  /** The frames the scroll walks: the opening `WALK`, or all of them if fewer. */
+  const walked = Math.min(WALK, total);
+  /** The frame the scroll last picked, so a frame picked by hand is not overruled. */
+  const scrolledToRef = useRef(-1);
 
   /**
    * Make a frame the held one. The only place the index changes, so the
@@ -232,18 +262,19 @@ export default function ProjectDeck({
 
   /**
    * Where on the page a frame is held, while the deck is pinned: the middle
-   * of its share of the section's scroll.
+   * of its share of the section's scroll. Null for a frame past the walk —
+   * there is no scroll position that holds it, so it is selected outright.
    */
   const frameTop = useCallback(
     (i: number): number | null => {
       const section = sectionRef.current;
-      if (!section) return null;
+      if (!section || i >= walked) return null;
       const lead = window.innerHeight * LEAD_VH;
       const span = section.offsetHeight - window.innerHeight - lead;
       if (span <= 0) return null;
-      return section.offsetTop + lead + (span / total) * (i + 0.5);
+      return section.offsetTop + lead + (span / walked) * (i + 0.5);
     },
-    [total],
+    [walked],
   );
 
   const go = useCallback(
@@ -371,7 +402,16 @@ export default function ProjectDeck({
       if (span <= 0) return;
       const progress = Math.min(1, Math.max(0, (travelled - lead) / span));
       section.style.setProperty('--deck-p', progress.toFixed(4));
-      select(Math.min(total - 1, Math.floor(progress * total)));
+      /*
+       * Only when the scroll has crossed into a different frame's share. A
+       * frame past the walk was chosen by hand and has no share of its own;
+       * without this it would be overruled by the very next scroll event,
+       * which is still sitting in the last walked frame's band.
+       */
+      const picked = Math.min(walked - 1, Math.floor(progress * walked));
+      if (picked === scrolledToRef.current) return;
+      scrolledToRef.current = picked;
+      select(picked);
     };
 
     const schedule = (): void => {
@@ -396,7 +436,7 @@ export default function ProjectDeck({
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
     };
-  }, [select, total]);
+  }, [select, walked]);
 
   /*
    * On a phone the roster is a strip wider than the screen; whichever frame is
@@ -499,7 +539,7 @@ export default function ProjectDeck({
       aria-label="Introduction and selected work"
       data-phase={phase}
       className="deck border-line relative border-b"
-      style={{ '--deck-frames': total } as React.CSSProperties}
+      style={{ '--deck-frames': walked } as React.CSSProperties}
     >
       <div className="deck-pin">
         {/* ── The exhibit ─────────────────────────────────────────── */}
@@ -564,7 +604,7 @@ export default function ProjectDeck({
             <p className="eyebrow eyebrow-marked mt-3">{role}</p>
             <div className="deck-lede" aria-hidden={landed}>
               <p className="text-muted prose-measure mt-6 text-base leading-relaxed sm:text-lg">
-                <Emph text={intro} phrases={introEmphasis} />
+                <Emph text={intro} phrases={introEmphasis} links={introLinks} />
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 {links.map((link) => {
@@ -573,13 +613,20 @@ export default function ProjectDeck({
                     <a
                       key={link.label}
                       href={link.href}
+                      aria-label={link.label}
                       tabIndex={landed ? -1 : undefined}
                       target={external ? '_blank' : undefined}
                       rel={external ? 'noopener noreferrer' : undefined}
-                      className="deck-lede-link font-mono text-xs tracking-wide uppercase"
+                      className="deck-lede-link"
+                      data-tip={link.label}
                     >
-                      {link.icon ? <Icon name={link.icon} size={14} /> : null}
-                      {link.label}
+                      {link.icon ? (
+                        <Icon name={link.icon} size={18} />
+                      ) : (
+                        <span className="font-mono text-xs tracking-wide uppercase">
+                          {link.label}
+                        </span>
+                      )}
                     </a>
                   );
                 })}

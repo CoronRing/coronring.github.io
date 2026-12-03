@@ -543,11 +543,23 @@
    * they can be pressed. Hover inverts to the accent fill, the same gesture the
    * contact band at the foot of the page uses, so the two read as one control.
    */
+  /*
+   * The landing card's ways off it: one square per destination, the logo and
+   * nothing else. The name lives in `aria-label` (so it is the link's
+   * accessible name) and in `data-tip`, which draws it above the square on
+   * hover and on keyboard focus.
+   *
+   * The tooltip is a pseudo-element rather than `title`: `title` waits a
+   * second, cannot be styled, and never appears for a keyboard user at all.
+   */
   .deck-lede-link {
+    position: relative;
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 0.5rem;
-    padding: 0.5rem 0.85rem;
+    min-width: 2.75rem;
+    padding: 0.6rem 0.7rem;
     color: var(--c-accent);
     /* Accent tint over a hold of the page ground, so the chip stays readable
        where it crosses the exhibit. */
@@ -565,6 +577,33 @@
     color: var(--c-accent-on-fill);
     background: var(--c-accent-fill);
     border-color: var(--c-accent-fill);
+  }
+
+  .deck-lede-link[data-tip]::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: calc(100% + 0.5rem);
+    left: 50%;
+    translate: -50% 0.25rem;
+    padding: 0.3rem 0.5rem;
+    border: var(--hairline) solid var(--c-line);
+    background: var(--c-surface);
+    color: var(--c-text);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition:
+      opacity var(--dur-fast) var(--ease-out),
+      translate var(--dur-fast) var(--ease-out);
+  }
+  .deck-lede-link[data-tip]:hover::after,
+  .deck-lede-link[data-tip]:focus-visible::after {
+    opacity: 1;
+    translate: -50% 0;
   }
 
   /* ── Rail ───────────────────────────────────────────────────────── */

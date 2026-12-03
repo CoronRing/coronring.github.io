@@ -1,13 +1,21 @@
 # coronring.github.io — Design Document
 
-**Version:** 0.27.2
-**Status:** Complete. Every rail entry opens its full page from a FULL tab on its row
-**Last updated:** 2026-11-26
+**Version:** 0.28.0
+**Status:** Complete. The deck lets go after three frames, the emphasis marks arrive, and a glyph that is already clear stands without its word
+**Last updated:** 2026-12-03
 **Owner:** Guan Huang (Guan Zheng Huang, `CoronRing`)
 
 > This document covers the Astro site only. The site is now one of three
 > deployables in this repository, and anything crossing the boundary between
 > them belongs in [`../SYSTEM.md`](../SYSTEM.md).
+>
+> **v0.28.0**: the second pass against the generated look, from live feedback on v0.27.x.
+>
+> - **The deck's scroll walks three frames, not seven.** The landing section is the first thing on the page and was costing 4.1 screens of scroll to pass; it now costs 2.4. The frames past the third are still on the deck and still in the roster — they are chosen rather than scrolled to, and the scroll leaves a hand-picked frame alone until it crosses into another walked frame's share. See §6.1, "Switching".
+> - **The polygon field is dark-theme only** (`--shape-opacity`), heavier (`--shape-width: 1.75`) and slightly out of focus (`--shape-blur`), in a darker IKB (`#1d3a8f` stroke, `#001c66` fill). A thin sharp line sits on top of the page and competes for the eye; a heavier soft one sits behind it. On paper the grid is already enough structure, and a blue polygon there is just a second thing competing with the type.
+> - **Emphasis marks are a background, not a `text-decoration`, and they arrive.** Yellow is a fill colour on paper and a line colour on dark ground — the reason `--c-accent` and `--c-accent-fill` are two tokens — so the mark is one dashed band whose weight comes from `--emph-mark-h` and whose colour comes from `--c-emph-mark`: `2px` of the raw `#fffa00` on dark ground, and on paper `0.26em` of a deeper `#e8cb00`, because the pure hue against white reads as a smudge of light rather than a mark. A background's width animates where a `text-decoration` has nothing to animate, so the marks wipe in left to right once the page has arrived (the veil lifting, or `load`), staggered by `--emph-i` within each paragraph. A colour changing on a settled screen is what pulls the eye into the sentence. See §5.2.
+> - **The landing card's sentence carries the marks again**, now as links: _agent systems_ → Railtracks, _evaluation tooling_ → EvalRing, _infrastructure_ → the resume. It is the one place on the site where the reader has nothing else to go on.
+> - **Icon before word** is written down as §5.5 and applied twice: the landing card's three links are logos with tooltips, and the rail's FULL tabs are a rightward arrow (the words stay on hover). Tab width drops from 4–4.25rem to 2.75–3rem, which is that much more room for the row's own label.
 >
 > **v0.27.2**: identity and SEO alignment. `SITE.name` is standardized to `Guan Huang`, with `Guan Zheng Huang` and `CoronRing` as `alternateName` entries in `WebSite`, `Person`, `ProfilePage` (`/resume/`), and `BlogPosting` JSON-LD schemas. The document `h1` on the home page moves from the decorative `.deck-ghost` statement (`<p aria-hidden="true">`) to `.deck-mast-name`, subpage `<title>` tags append `· Guan Huang` instead of `· CoronRing`, the footer credits `Guan Huang (Guan Zheng Huang)`, and `#veil` skips automated crawlers and headless audits unless `?veil` is forced so initial content is immediately available for indexing and LCP.
 >
@@ -578,9 +586,12 @@ inline script applies the stored choice before first render.
 | `--c-text`                 | `#191919` | `#f5f5f5` |
 | `--c-accent` (text/stroke) | `#7a7500` | `#fffa00` |
 | `--c-accent-fill`          | `#fffa00` | `#fffa00` |
+| `--c-emph-mark`            | `#e8cb00` | `#fffa00` |
 | `--c-alert`                | `#be1414` | `#ff3b3b` |
 
 **The accent splits into two tokens, by job.** Raw `#fffa00` as text on white is illegible, so light mode sets **text** in a darkened olive (`--c-accent`). Everything that is a **mark** rather than a word (fills, bars, active borders, strokes, progress) uses the pure hue (`--c-accent-fill`) in both themes, with ink on top where it carries text: the hazard-tape pairing the reference uses. Consistency of the mark across the page outranks its contrast on white. The one exception is **focus**: focus borders and rings stay on `--c-accent`, because a yellow focus indicator on a light ground is not visible enough to do its job. Dark mode uses the pure hue for all three.
+
+**The emphasis mark is the one mark that leaves the pure hue** (`--c-emph-mark`). It is the only yellow that has to hold its own as a thin band against white paper rather than against a surface or a border, and `#fffa00` at that size reads as a smudge of light. A deeper, more golden `#e8cb00` keeps the hue family and gains the weight. On dark ground there is nothing to fix, so it is the raw hue again.
 
 Yellow is rationed: the active nav border, the eyebrow marker, one CTA, the
 carousel's active segment.
@@ -600,6 +611,16 @@ label; `.eyebrow-marked` adds the reference's small leading square.
 
 Two easing curves, four durations. Reveals stagger siblings by 40–90 ms.
 Everything collapses under `prefers-reduced-motion`.
+
+### 5.5 Icon before word
+
+Where a glyph is already unambiguous, the glyph is the whole control and the word moves to its tooltip and its accessible name. This is a density rule, not an aesthetic one: §6 budgets how much text a screen may carry, and a label that tells the reader nothing they did not already know is the cheapest thing to spend that budget on.
+
+The test is whether the word adds information. It does not for a platform logo on the landing card — nobody reads "GITHUB" beside the GitHub mark to find out where the link goes — so those are three squares with `aria-label` and a `data-tip` tooltip (`.deck-lede-link`). It does not for the rail's FULL tabs either, where every row carried the same word; a rightward arrow says the same thing, and the words stay for the hover state, which is where someone who does want them will look (`ui/FullTab.tsx`).
+
+It does for anything whose destination or meaning is particular: the nav rows themselves, the section headings, the project stack lines, every control on the deck. Stripping those to icons would be a guessing game, and a guessing game is not minimal, only shorter.
+
+The tooltip is a styled pseudo-element, never the `title` attribute. `title` waits about a second, cannot be styled, and never fires for a keyboard user — so an icon whose only label is `title` is an icon with no label for a large share of visitors. The pseudo-element opens on `:hover` **and** `:focus-visible`, and `aria-label` carries the name regardless.
 
 ---
 
@@ -798,17 +819,11 @@ A cut that arrives mid-morph starts the next morph from wherever the particles a
 
 ### Switching
 
-**The scroll walks the deck** from `lg`. The section is `100vh + 12vh +
-frames × 42vh` tall with the frame pinned: the first 12vh is the handoff, and
-after it each frame holds for an equal share of what is left, the way the
-Myself and Tools bands step through their entries. A click, an arrow key or a
-rail arrow _scrolls_ to the middle of that frame's share rather than setting
-the frame, with an instant jump, so the scroll position and the held frame can
-never disagree; inside a pinned screen the jump is invisible except as the cut.
-A 2px accent line down the rail's right edge fills with the progress
-(`--deck-p`). Below `lg` nothing is pinned and the controls set the frame
-directly. Seven tokens and two arrows fit the rail down to a 768px-tall screen
-because the token disc and the gap between tokens are sized in `dvh`.
+**The scroll walks the first three frames** from `lg`, not all seven. The section is `100vh + 12vh + WALK × 42vh` tall with the frame pinned, where `WALK` is 3 (`ProjectDeck.tsx`): the first 12vh is the handoff, and after it each walked frame holds for an equal share of what is left, the way the Myself and Tools bands step through their entries. A click, an arrow key or a rail arrow _scrolls_ to the middle of that frame's share rather than setting the frame, with an instant jump, so the scroll position and the held frame can never disagree; inside a pinned screen the jump is invisible except as the cut.
+
+The frames past the walk have no share of their own, so they are selected outright, and the scroll then stops overruling that choice until it crosses into another walked frame's share. The deck is the first thing on the page: a visitor who has to scroll through the whole roster to reach the rest of the site is paying for it whether or not they wanted it, and the section costs 2.4 screens this way instead of 4.1. Nothing is lost — every frame is still on the deck and one click of the roster away, it just no longer stands between the visitor and the page below.
+
+A 2px accent line down the rail's right edge fills with the progress (`--deck-p`). Below `lg` nothing is pinned and the controls set the frame directly. Seven tokens and two arrows fit the rail down to a 768px-tall screen because the token disc and the gap between tokens are sized in `dvh`.
 
 Seven tokens are on screen at all times, each carrying a hand-set stroke sigil
 rather than a number, so a visitor aims rather than reads. The rail is a

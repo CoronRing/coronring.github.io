@@ -4,7 +4,8 @@
  *
  * Four stacked elements, back to front:
  *   1. blueprint grid  — structure, opacity scaled per theme
- *   2. polygon field   — flat outlined shapes, drawn once at build time
+ *   2. polygon field   — soft outlined shapes, drawn once at build time, dark
+ *                        theme only
  *   3. horizon rule    — a single full-bleed hairline, the reference's most
  *                        recognisable piece of page furniture
  *   4. film grain      — SVG turbulence, kills banding on flat ground
@@ -69,9 +70,16 @@ const FIELD: Shape[] = [
 <div aria-hidden="true" class="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
   <div class="grid-backdrop absolute inset-0"></div>
 
-  <!-- Polygon field. `slice` keeps the shapes' proportions at every viewport. -->
+  <!--
+    Polygon field. `slice` keeps the shapes' proportions at every viewport.
+    The blur is the whole point of the weight: a heavier line that is slightly
+    out of focus sits behind the page, where a thin sharp one sits on top of
+    it and competes for the eye. Paper turns the layer off entirely
+    (`--shape-opacity`); see tokens.css.
+  -->
   <svg
     class="absolute inset-0 h-full w-full"
+    style="opacity: var(--shape-opacity); filter: blur(var(--shape-blur));"
     viewBox="0 0 1200 800"
     preserveAspectRatio="xMidYMid slice"
   >
@@ -91,7 +99,7 @@ const FIELD: Shape[] = [
           fill="none"
           stroke="var(--c-shape-stroke)"
           stroke-opacity="var(--shape-stroke-alpha)"
-          stroke-width="1"
+          stroke-width="var(--shape-width)"
           vector-effect="non-scaling-stroke"
         />
       ))

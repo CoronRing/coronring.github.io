@@ -4,6 +4,17 @@
 @import './showcase.css';
 
 /*
+ * How far an emphasis mark has been drawn, 0% to 100%. Registered so it can
+ * be animated: an unregistered custom property is a string to the engine and
+ * jumps from one value to the next. See `.emph-link` below.
+ */
+@property --emph-run {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 0%;
+}
+
+/*
  * Bridge the CSS custom properties in tokens.css into Tailwind v4's utility
  * generator. Declaring them here is what produces `bg-surface`, `text-muted`,
  * `border-line`, `font-display`, etc. Because each maps to a var(), every
@@ -168,26 +179,81 @@
 
   /*
    * A key phrase inside body copy, set as a link rather than in bold. See
-   * `components/ui/Emph.tsx` for why. Dashed so it is legible as a link at
-   * body size without the weight of a solid rule, and in the text colour so
-   * a paragraph with three of them still reads as a paragraph. Hover fills
-   * it with the accent, which is the same gesture the tag chips make.
+   * `components/ui/Emph.tsx` for why. The mark is the yellow, in the text
+   * colour, so a paragraph with three of them still reads as a paragraph.
+   * Hover fills it, which is the same gesture the tag chips make.
+   *
+   * ## Why the mark is not `text-decoration`
+   *
+   * Yellow is a *fill* colour on paper and a *line* colour on dark ground —
+   * the reason `--c-accent` and `--c-accent-fill` are two tokens in the first
+   * place. A 1px yellow rule under dark text on a light page is invisible;
+   * the same rule over light text on a dark page is exactly right. So the
+   * mark is a background image whose shape comes from `--emph-mark`: a
+   * highlighter band on paper, a dashed rule in the dark. One mechanism, two
+   * shapes, both from tokens.
+   *
+   * It also has to be able to *arrive*. A background's width animates;
+   * `text-decoration` has nothing to animate. See `--emph-run` below.
    */
   .emph-link {
     color: inherit;
-    text-decoration: underline;
-    text-decoration-style: dashed;
-    text-decoration-color: var(--c-accent);
-    text-decoration-thickness: 1px;
-    text-underline-offset: 4px;
+    background-image: var(--emph-mark);
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    background-size: var(--emph-run, 100%) var(--emph-mark-h);
+    padding-bottom: 0.08em;
     transition:
       background-color var(--dur-fast) var(--ease-out),
       color var(--dur-fast) var(--ease-out);
   }
   .emph-link:hover {
-    background-color: var(--c-accent-fill);
+    background-color: var(--c-emph-mark);
+    background-image: none;
     color: var(--c-accent-on-fill);
-    text-decoration-color: transparent;
+  }
+
+  /*
+   * The marks arrive rather than being there.
+   *
+   * Nothing is marked while the page is still coming up; once it has (the
+   * veil lifting, or load on a page that has no veil) the bands wipe in left
+   * to right, one phrase after the next. A colour changing on a settled
+   * screen is what pulls the eye to the sentence — a page that is already
+   * marked when you first see it has nothing to point with.
+   *
+   * `--emph-i` is the phrase's position in its paragraph, written by the
+   * arrival script at the foot of `layouts/BaseLayout.astro`; it only
+   * staggers them. Anything that mounts later (an island below the fold)
+   * keeps the default 0 and simply wipes in on arrival, which is right:
+   * nobody is watching it.
+   */
+  .emph-link {
+    --emph-run: 0%;
+  }
+  /* Without scripting nothing will ever arrive, so the marks are simply on. */
+  :root.no-js .emph-link {
+    --emph-run: 100%;
+  }
+  :root[data-arrived] .emph-link {
+    animation: emph-in var(--dur-slow) var(--ease-out) forwards;
+    animation-delay: calc(0.28s + var(--emph-i, 0) * 0.14s);
+  }
+  @keyframes emph-in {
+    from {
+      --emph-run: 0%;
+    }
+    to {
+      --emph-run: 100%;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .emph-link {
+      --emph-run: 100%;
+    }
+    :root[data-arrived] .emph-link {
+      animation: none;
+    }
   }
 
   /* ── Onward links ───────────────────────────────────────────────── */
@@ -322,7 +388,8 @@
    * The "full page" tab at the trailing end of a list row (`ui/FullTab.tsx`):
    * the site rail, the phone drawer and the tools roster.
    *
-   * At rest it is a narrow strip reading FULL. Its leading edge is a diagonal
+   * At rest it is a narrow strip carrying one arrow; the words come on hover.
+   * Its leading edge is a diagonal
    * that alternates by row (`data-slant`), and since every tab in a column has
    * the same width the diagonals meet end to end and draw one zig-zag. On
    * hover or keyboard focus it grows leftward over the row, stopping where the
@@ -340,7 +407,7 @@
     z-index: 1;
     display: flex;
     align-items: center;
-    width: var(--full-tab-w, 4.25rem);
+    width: var(--full-tab-w, 3rem);
     overflow: hidden;
     background: var(--c-sunken);
     color: var(--c-text-faint);
@@ -378,11 +445,9 @@
 
   .full-tab-rest {
     position: absolute;
-    right: 0.9rem;
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    right: 0.95rem;
+    display: grid;
+    place-items: center;
     transition: opacity var(--dur-fast) var(--ease-out);
   }
   .full-tab-open {

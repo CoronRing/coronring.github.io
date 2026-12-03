@@ -6,8 +6,11 @@
  * is the way to the dedicated page instead. Astro renders it as static HTML
  * (no hydration) in the rail; the roster renders it inside its island.
  *
- * At rest it is a narrow strip reading FULL; on hover or keyboard focus it
- * grows leftward over the row and reads "Visit the full page". Rows alternate
+ * At rest it is a narrow strip carrying one arrow; on hover or keyboard focus
+ * it grows leftward over the row and reads "Visit the full page". A column of
+ * rows each labelled FULL was a wall of the same word saying nothing a reader
+ * does not already expect of a nav row — the arrow is the same promise in a
+ * glyph, and the words are kept for the moment someone asks. Rows alternate
  * `slant` so a column of tabs draws one zig-zag. Geometry and the open state
  * are CSS (`.full-tab` in `global.css`), sized per host through the
  * `--full-tab-*` custom properties.
@@ -48,7 +51,16 @@ export default function FullTab({
       className="full-tab"
     >
       <span aria-hidden="true" className="full-tab-rest">
-        Full
+        <svg viewBox="0 0 16 16" className="size-3.5">
+          <path
+            d="M3 8 H13 M9 4 L13 8 L9 12"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
       </span>
       <span className="full-tab-open">
         Visit the full page
