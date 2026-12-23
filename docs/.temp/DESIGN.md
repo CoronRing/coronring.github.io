@@ -1,13 +1,15 @@
 # coronring.github.io — Design Document
 
-**Version:** 0.28.0
+**Version:** 0.28.1
 **Status:** Complete. The deck lets go after three frames, the emphasis marks arrive, and a glyph that is already clear stands without its word
-**Last updated:** 2026-12-03
+**Last updated:** 2026-12-23
 **Owner:** Guan Huang (Guan Zheng Huang, `CoronRing`)
 
 > This document covers the Astro site only. The site is now one of three
 > deployables in this repository, and anything crossing the boundary between
 > them belongs in [`../SYSTEM.md`](../SYSTEM.md).
+>
+> **v0.28.1**: a post can stay off the home page. `onHome: false` in its frontmatter leaves it out of the posts band; the blog and resources pages still list it. The Session Tags article uses it.
 >
 > **v0.28.0**: the second pass against the generated look, from live feedback on v0.27.x.
 >
@@ -1310,7 +1312,7 @@ faint" and been dismissed as a style preference.
 | ------------ | ------------------------- | --------------------------------------------------------------------------------------------------------- |
 | `projects`   | `src/content/projects/`   | `title`, `summary` (≤180), `order`, `status`, `interactive`, `demo`, `tech`, `links`, `featured`, `draft` |
 | `resources`  | `src/content/resources/`  | `title`, `summary`, `category`, `url?`, `tags`, `updated`, `draft`                                        |
-| `posts`      | `src/content/posts/`      | `title`, `summary` (≤220), `published`, `updated?`, `tags`, `header?`, `draft`                            |
+| `posts`      | `src/content/posts/`      | `title`, `summary` (≤220), `published`, `updated?`, `tags`, `header?`, `onHome`, `draft`                            |
 | `experience` | `src/content/experience/` | `organization`, `role`, `start`, `end?`, `kind`, `highlights`, `tech`                                     |
 
 All Zod-validated. Omitting `end` means "current" and renders as _Present_.

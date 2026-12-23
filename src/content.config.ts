@@ -153,6 +153,8 @@ const posts = defineCollection({
     header: z.string().optional(),
     /** Social preview image under `public/` (1200×630 PNG). Defaults to the site image. */
     image: z.string().optional(),
+    /** Whether the home page's posts band shows it. The blog and resources pages list every post. */
+    onHome: z.boolean().default(true),
     draft: z.boolean().default(false),
   }),
 });

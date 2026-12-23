@@ -55,7 +55,7 @@ const deckProjects = projects.map((p) => ({
 }));
 
 /** Posts, newest first, for their own band. */
-const posts = (await getCollection('posts', (p) => !p.data.draft)).sort(
+const posts = (await getCollection('posts', (p) => !p.data.draft && p.data.onHome)).sort(
   (a, b) => b.data.published.getTime() - a.data.published.getTime(),
 );
 
