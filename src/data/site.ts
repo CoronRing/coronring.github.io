@@ -69,16 +69,16 @@ export interface SiteConfig {
 const EMAIL = 'guanzheng66.huang@gmail.com';
 
 export const SITE: SiteConfig = {
-  name: 'Guan Huang',
-  alternateNames: ['Guan Zheng Huang', 'CoronRing'],
+  name: 'Guan Zheng Huang',
+  alternateNames: ['Guan Huang', 'CoronRing'],
   givenName: 'Guan',
   additionalName: 'Zheng',
   familyName: 'Huang',
   handle: 'CoronRing',
   role: 'Applied ML Engineer',
-  title: 'Guan Huang (Guan Zheng Huang) · Applied ML Engineer',
+  title: 'Guan Zheng Huang (Guan Huang) · Applied ML Engineer',
   description:
-    'Guan Huang (Guan Zheng Huang), Applied ML engineer. I work on agent systems, the evaluation tooling that keeps them honest, and the infrastructure both run on.',
+    'Guan Zheng Huang (Guan Huang), Applied ML engineer. I work on agent systems, the evaluation tooling that keeps them honest, and the infrastructure both run on.',
   knowsAbout: [
     'Applied Machine Learning',
     'AI Agent Systems',

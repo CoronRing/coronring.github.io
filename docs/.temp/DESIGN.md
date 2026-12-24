@@ -1,13 +1,15 @@
 # coronring.github.io — Design Document
 
-**Version:** 0.28.1
+**Version:** 0.28.2
 **Status:** Complete. The deck lets go after three frames, the emphasis marks arrive, and a glyph that is already clear stands without its word
-**Last updated:** 2026-12-23
-**Owner:** Guan Huang (Guan Zheng Huang, `CoronRing`)
+**Last updated:** 2026-12-24
+**Owner:** Guan Zheng Huang (`CoronRing`)
 
 > This document covers the Astro site only. The site is now one of three
 > deployables in this repository, and anything crossing the boundary between
 > them belongs in [`../SYSTEM.md`](../SYSTEM.md).
+>
+> **v0.28.2**: `SITE.name` is the full name, `Guan Zheng Huang`, on every page, title and schema, matching the resume, LinkedIn and publications. `Guan Huang` and `CoronRing` stay as `alternateName` entries, and the short name also stays visible in the home title, the descriptions and the footer, so a search for either name finds the site. The landing name grows 1.5x instead of 1.9x from `lg` (`--deck-mast-grow`), so the longer name clears the exhibit.
 >
 > **v0.28.1**: a post can stay off the home page. `onHome: false` in its frontmatter leaves it out of the posts band; the blog and resources pages still list it. The Session Tags article uses it.
 >

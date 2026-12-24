@@ -148,7 +148,7 @@
        * layout exists to stop.
        */
       --deck-mast-size: clamp(1.45rem, 2.2vw, 2.15rem);
-      --deck-mast-grow: 1.9;
+      --deck-mast-grow: 1.5;
       --deck-mast-travel: calc(50dvh - 13rem);
     }
     .deck-pin {
